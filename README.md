@@ -97,7 +97,11 @@ Why they differ:
 ### Known problems in some builds
 
 - **Freezes after a USB session.** Development builds dated before 261105 can freeze for good after the player has been connected to a computer, until a hard reset. Rockbox fixed two causes on 2026-11-04: a playlist lock left held when the playlist file couldn't be opened after USB (commit `9b1f1e9e`), and a database lock left held during a rebuild (commit `11c4f686`).
-- **Database never finishes, from mid-December.** In the Clip Zip simulator, a development build of 2026-12-23 never finishes committing the database: Initialize Now stays on "Building database" and the library says "Please reboot to enable" after every restart. With Database > Auto Update off and a database already built, it works. The source of 2026-10-25 doesn't have the problem. This hasn't been checked on a real player, and the Rockbox change behind it isn't pinned down; Rockbox's change of 2026-12-17 that moved the database build into the foreground (`2c916242`) is the likeliest.
+- **Database stuck "not ready", builds dated 261217 and later.** Rockbox's change of 2026-12-16 (`06df23e8`) marks the database as busy when a commit starts, and nothing marks it ready again if the commit has to wait, as it does on the Clip Zip whenever there isn't a free buffer. The library then says "Please reboot to enable", at every start-up once Auto Update has found a changed file, and Initialize Now stays on "Building database" until the player is turned off. Found and tested in the Clip Zip simulator, not yet on a real player. The commit before that change keeps the old database usable while an update waits, as Rockbox always did.
+
+### The build to use
+
+Until Rockbox fixes the database problem, the newest safe development build is the one dated **2026-12-16** (`cdc6f4ce43`). It has the USB freeze fixes and `%hide_special`, so the theme's files work as they are, and the database works. It is on Rockbox's [Clip Zip daily builds](https://www.rockbox.org/dl.cgi?bin=sansaclipzip) page, which keeps only about the last two weeks, so it drops off around the start of January. To install it, unzip `rockbox-sansaclipzip-20261216.zip` onto the player's internal drive, merging its `.rockbox` folder with the one there, then reinstall the theme's files.
 
 ## Undo
 
