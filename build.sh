@@ -15,7 +15,7 @@ cp LICENSE theme/ZIPSTOCK-LICENSE.txt
 #   2026-11-21 don't know (they skip a menu line that uses it);
 # - keyremap.kmf with the Clip Zip's number before 2026-10-28 (68, not 76).
 mkdir -p theme/FOR-OLDER-ROCKBOX
-sed -e '/^# %hide_special/,/FOR-OLDER-ROCKBOX folder/d' \
+sed -e '/^# %hide_special/,/^# file without it\.$/d' \
     -e 's/[[:space:]]*%hide_special//' theme/.rockbox/tagnavi_user.config \
   > theme/FOR-OLDER-ROCKBOX/tagnavi_user.config
 python3 tools/keyremap.py --rockbox-4.0 theme/FOR-OLDER-ROCKBOX/keyremap.kmf >/dev/null
