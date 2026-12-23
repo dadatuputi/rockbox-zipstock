@@ -107,12 +107,15 @@ Known problems in some Rockbox builds
   on 2026-11-04.
 - Builds dated 261217 or later (and the last few dated 261216) can leave
   the database stuck "not ready": the library says "Please reboot to
-  enable", and from 261218 Initialize Now can stay on "Building database"
-  until the player is turned off. Found in the simulator, not yet on a
-  real player, which may be less affected. The newest build without the
-  problem, with the freeze fixes, is the daily build listed for
-  2026-12-16 at www.rockbox.org/dl.cgi?bin=sansaclipzip, while it's still
-  listed. Its Version line starts with cdc6f4ce43.
+  enable". From 261218 (and the last few dated 261217) Initialize Now can
+  also stay on "Building database" until the player is turned off. Found
+  in the simulator, not yet on a real player, which may be less affected.
+  The newest build without the problem that can still be downloaded, with
+  the freeze fixes, is the daily build listed for 2026-12-16 at
+  www.rockbox.org/dl.cgi?bin=sansaclipzip, while it's still listed. To
+  install it, unzip that package onto the player's internal drive,
+  merging its .rockbox folder with the one there, then copy this theme's
+  files again. Its Version line starts with cdc6f4ce43.
 
 To undo
 - Theme: Settings > Theme Settings > Browse Theme Files > cabbiev2.
