@@ -107,8 +107,10 @@ Known problems in some Rockbox builds
   on 2026-11-04.
 - Builds dated 261217 or later (and the last few dated 261216) can leave
   the database stuck "not ready": the library says "Please reboot to
-  enable". From 261218 (and the last few dated 261217) Initialize Now can
-  also stay on "Building database" until the player is turned off. Found
+  enable" after every start-up while Auto Update is on, as zipstock-setup
+  sets it. From 261218 (and the last few dated 261217) Initialize Now and
+  Update Now can also stay on "Building database" until the player is
+  turned off. Found
   in the simulator, not yet on a real player, which may be less affected.
   The newest build without the problem that can still be downloaded, with
   the freeze fixes, is the daily build listed for 2026-12-16 at
