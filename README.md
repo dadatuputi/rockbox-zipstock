@@ -44,7 +44,7 @@ It was tested in the simulator against Rockbox development builds of 2026-10-25 
 | **Series** | Each series and number, then the book. Two editions of the same book both appear. |
 | **All Books** | Every book, by name. |
 
-The Audiobooks lists leave out Rockbox's [All tracks] and [Random] rows. On Rockbox 4.0 and builds before 2026-11-20, which can't leave them out, the older-build copy of the menus shows them.
+The Audiobooks lists leave out Rockbox's [All tracks] and [Random] rows. On Rockbox 4.0 and builds before 2026-11-21, which can't leave them out, the older-build copy of the menus shows them.
 
 ### How books are found
 
@@ -81,20 +81,22 @@ Two files in the theme depend on how new your Rockbox is:
 
 | Your Rockbox | `.rockbox/keyremap.kmf` | `.rockbox/tagnavi_user.config` |
 | --- | --- | --- |
-| Development build from 2026-11-20 on | the one in `.rockbox/` | the one in `.rockbox/` |
-| Development build from 2026-10-28 to 2026-11-19 | the one in `.rockbox/` | the one in `FOR-OLDER-ROCKBOX/` |
-| Rockbox 4.0, or a development build before 2026-10-28 | the one in `FOR-OLDER-ROCKBOX/` | the one in `FOR-OLDER-ROCKBOX/` |
+| Development build dated 261121 or later | the one in `.rockbox/` | the one in `.rockbox/` |
+| Development build dated 261029 to 261120 | the one in `.rockbox/` | the one in `FOR-OLDER-ROCKBOX/` |
+| Rockbox 4.0, or a development build dated before 261028 | the one in `FOR-OLDER-ROCKBOX/` | the one in `FOR-OLDER-ROCKBOX/` |
 
-To use an older-build copy, copy it from the zip's `FOR-OLDER-ROCKBOX` folder into `/.rockbox/` on the player, replacing the file of the same name. The build date is on the Version line of `/.rockbox/rockbox-info.txt`.
+To use an older-build copy, copy it from the zip's `FOR-OLDER-ROCKBOX` folder into `/.rockbox/` on the player, replacing the file of the same name.
+
+The build's date is at the end of the Version line in `/.rockbox/rockbox-info.txt`, as YYMMDD in UTC: `Version: 3911cef8da-261223` is a build of 2026-12-23. A build dated 261028 may come from either side of the key renumbering: if it says "key remap failed" at start-up, use the other `keyremap.kmf`.
 
 Why they differ:
 
 - **keyremap.kmf**: on 2026-10-28 Rockbox renumbered the Clip Zip (target 68 became 76), and the file has to carry the number of the build it is for.
-- **tagnavi_user.config**: the Audiobooks lists use `%hide_special`, added on 2026-11-20 to drop [All tracks] and [Random]. Older builds don't know it and leave out every menu line that uses it, so Authors, Series and All Books would be missing.
+- **tagnavi_user.config**: the Audiobooks lists use `%hide_special`, added on 2026-11-20 (US time; builds dated 261121 have it) to drop [All tracks] and [Random]. Older builds don't know it and leave out every menu line that uses it, so Authors, Series and All Books would be missing.
 
 ### Known problems in some builds
 
-- **Freezes after a USB session.** Development builds before 2026-11-04 can freeze for good after the player has been connected to a computer, until a hard reset. Rockbox fixed two causes that day: a playlist lock left held when the playlist file couldn't be opened after USB (commit `9b1f1e9e`), and a database lock left held during a rebuild (commit `11c4f686`).
+- **Freezes after a USB session.** Development builds dated before 261105 can freeze for good after the player has been connected to a computer, until a hard reset. Rockbox fixed two causes that day: a playlist lock left held when the playlist file couldn't be opened after USB (commit `9b1f1e9e`), and a database lock left held during a rebuild (commit `11c4f686`).
 - **Database never finishes, from mid-December.** In the Clip Zip simulator, a development build of 2026-12-23 never finishes committing the database: Initialize Now stays on "Building database" and the library says "Please reboot to enable" after every restart. With Database > Auto Update off and a database already built, it works. The build of 2026-10-25 doesn't have the problem. This hasn't been checked on a real player, and the Rockbox change behind it isn't pinned down; Rockbox's change of 2026-12-17 that moved the database build into the foreground (`2c916242`) is the likeliest.
 
 ## Undo
@@ -138,7 +140,7 @@ These behaviours were found while testing `tagnavi_user.config` in the simulator
 - In a `%format` condition, clauses are joined by spaces. An `&` silently ends the condition.
 - An empty tag compares as `<Untagged>`. Rockbox's own `tagnavi.config` tests for `[Untagged]`, which never matches.
 - A missing track number is stored as -1, and an empty grouping is stored as the track title.
-- `[All tracks]` and `[Random]` are added to every list above the title level. Since 2026-11-20 a menu line can drop them by ending in `%hide_special`; older builds skip a line that does.
+- `[All tracks]` and `[Random]` are added to every list above the title level. Since 2026-11-20 (`0e450f00`) a menu line can drop them by ending in `%hide_special`; older builds skip a line that does.
 - A `%format` condition on a text tag only works if the list's own search has opened that tag, or if the database is loaded into RAM. Otherwise the condition silently fails. The book menus carry always-true clauses (`album !~ "~~~"`) to open the tags their formats test.
 
 ### CI and releases

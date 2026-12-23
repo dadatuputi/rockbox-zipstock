@@ -10,14 +10,16 @@ trap cleanup EXIT
 cp INSTALL.txt theme/ZIPSTOCK-README.txt
 cp LICENSE theme/ZIPSTOCK-LICENSE.txt
 
-# Rockbox 4.0, and development builds before 2026-11-20, don't know
-# %hide_special (they skip a menu line that uses it) and number the Clip Zip
-# differently in keyremap.kmf. These copies work there.
+# Copies for older Rockbox builds:
+# - tagnavi_user.config without %hide_special, which builds before
+#   2026-11-21 don't know (they skip a menu line that uses it);
+# - keyremap.kmf with the Clip Zip's number before 2026-10-28 (68, not 76).
 mkdir -p theme/FOR-OLDER-ROCKBOX
-sed 's/ %hide_special$//' theme/.rockbox/tagnavi_user.config \
+sed -e '/^# %hide_special/,/FOR-OLDER-ROCKBOX folder/d' \
+    -e 's/[[:space:]]*%hide_special//' theme/.rockbox/tagnavi_user.config \
   > theme/FOR-OLDER-ROCKBOX/tagnavi_user.config
 python3 tools/keyremap.py --rockbox-4.0 theme/FOR-OLDER-ROCKBOX/keyremap.kmf >/dev/null
-if grep -q ' %hide_special$' theme/FOR-OLDER-ROCKBOX/tagnavi_user.config; then
+if grep -q '%hide_special' theme/FOR-OLDER-ROCKBOX/tagnavi_user.config; then
   echo "FOR-OLDER-ROCKBOX/tagnavi_user.config still uses %hide_special" >&2
   exit 1
 fi

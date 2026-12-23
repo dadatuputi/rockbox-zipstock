@@ -16,7 +16,9 @@ context's mappings, each list ending in a sentinel.
 
 The numbers come from Clip Zip simulators built from Rockbox's source of
 2026-10-25 and 2026-12-23 (gdb on rockboxui), and from button-target.h and
-button.h. The action numbers are the same in both and in Rockbox 4.0, but the
+button.h. The action numbers are the same in both and in Rockbox 4.0 (its
+apps/action.h at tag v4.0-final differs only in touchscreen-only actions,
+which the Clip Zip doesn't build), but the
 Clip Zip's TARGET_ID changed from 68 to 76 on 2026-10-28 (Rockbox commit
 cf4afcc1, "configure: Ensure all target_ids are *unique*"). So there are two
 files: the default, for development builds from 2026-10-28 on, and
