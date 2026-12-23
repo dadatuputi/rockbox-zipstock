@@ -105,9 +105,19 @@ Known problems in some Rockbox builds
 - Development builds dated before 261105 can freeze for good after the player
   has been connected to a computer, until a hard reset. Rockbox fixed this
   on 2026-11-04.
-- In the simulator, a development build of 2026-12-23 never finishes
-  building the database ("Building database" stays up, and the library
-  says "Please reboot to enable"). Not yet checked on a real player.
+- Builds dated 261217 or later (and the last few dated 261216) can leave
+  the database stuck "not ready": the library says "Please reboot to
+  enable" after every start-up while Auto Update is on, as zipstock-setup
+  sets it. From 261218 (and the last few dated 261217) Initialize Now and
+  Update Now can also stay on "Building database" until the player is
+  turned off. Found
+  in the simulator, not yet on a real player, which may be less affected.
+  The newest build without the problem that can still be downloaded, with
+  the freeze fixes, is the daily build listed for 2026-12-16 at
+  www.rockbox.org/dl.cgi?bin=sansaclipzip, while it's still listed. To
+  install it, unzip that package onto the player's internal drive,
+  merging its .rockbox folder with the one there, then copy this theme's
+  files again. Its Version line starts with cdc6f4ce43.
 
 To undo
 - Theme: Settings > Theme Settings > Browse Theme Files > cabbiev2.
