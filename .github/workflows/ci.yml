@@ -15,8 +15,8 @@ permissions:
 
 env:
   # The Rockbox source the theme was built and tested against in the
-  # simulator (2026-10-25). Bump it after testing against a newer one.
-  ROCKBOX_SHA: 66f3075f9ea9b8919192ee53ac09047d14b8b677
+  # simulator (2026-12-23). Bump it after testing against a newer one.
+  ROCKBOX_SHA: 3911cef8daaaa892918a0b77cdd4fff21671dba4
 
 jobs:
   check:
@@ -65,7 +65,9 @@ jobs:
                    .rockbox/wps/zipstock.sbs \
                    .rockbox/wps/zipstock.wps \
                    .rockbox/wps/zipstock.fms \
-                   .rockbox/fonts/Nunito-OFL.txt; do
+                   .rockbox/fonts/Nunito-OFL.txt \
+                   FOR-OLDER-ROCKBOX/keyremap.kmf \
+                   FOR-OLDER-ROCKBOX/tagnavi_user.config; do
             grep -qxF "$f" "$RUNNER_TEMP/got" || { echo "missing from the zip: $f"; exit 1; }
           done
 

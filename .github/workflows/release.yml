@@ -46,8 +46,10 @@ jobs:
           then pick the theme and load \`zipstock-setup\` on the player.
 
           Needs a Clip Zip already running Rockbox. Checked against Rockbox's source
-          of 2026-10-25; on a much newer build, the back-button remap may be refused
-          ("key remap failed"). Delete \`/.rockbox/keyremap.kmf\` if so.
+          of 2026-10-25 and 2026-12-23. Two files depend on how new your build is:
+          on Rockbox 4.0 or an older development build, use the copies in the zip's
+          \`FOR-OLDER-ROCKBOX\` folder instead. The README's "Which Rockbox build"
+          section says which build needs which.
           NOTES
           # --target is used only when the tag does not exist yet: a run
           # from the Actions tab creates it at the commit it built.
