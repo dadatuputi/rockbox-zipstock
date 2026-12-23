@@ -70,7 +70,7 @@ How books are found
   editor can set it. Only groupings that contain a "#" count as series.
   Books without a series still appear under their author and in All Books.
 - The Audiobooks lists leave out Rockbox's [All tracks] and [Random] rows
-  (on builds dated 261121 or later).
+  (on builds dated 261122 or later).
 
 Covers
 Rockbox shows covers embedded in the file as JPEG, or a cover.jpg or
@@ -86,15 +86,16 @@ Which Rockbox build
 The Version line of /.rockbox/rockbox-info.txt on the player ends in the
 build's date, as YYMMDD: "3911cef8da-261223" is a build of 2026-12-23.
 Two files depend on it:
-- Development build dated 261121 or later: use the files as they are.
-- Development build dated 261029 to 261120: copy
+- Development build dated 261122 or later: use the files as they are.
+- Development build dated 261029 to 261121: copy
   FOR-OLDER-ROCKBOX/tagnavi_user.config from this zip into /.rockbox/,
   replacing the one there.
 - Rockbox 4.0, or a development build dated before 261028: copy both files
   in FOR-OLDER-ROCKBOX (keyremap.kmf and tagnavi_user.config) into
   /.rockbox/, replacing the ones there.
-Without the right tagnavi_user.config, Authors, Series and All Books are
-missing from library > Audiobooks. Without the right keyremap.kmf, the
+Without the right tagnavi_user.config, Authors and Series are missing
+from library > Audiobooks (a build dated 261121 can go either way: if
+they are missing, use the older copy). Without the right keyremap.kmf, the
 player says "key remap failed" at start-up and the back button behaves as
 Rockbox's default; everything else keeps working. A build dated 261028
 may need either keyremap.kmf: if one says "key remap failed", try the

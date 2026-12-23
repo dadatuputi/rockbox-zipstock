@@ -12,7 +12,7 @@ cp LICENSE theme/ZIPSTOCK-LICENSE.txt
 
 # Copies for older Rockbox builds:
 # - tagnavi_user.config without %hide_special, which builds before
-#   2026-11-21 don't know (they skip a menu line that uses it);
+#   2026-11-21 UTC don't know (they skip a menu line that uses it);
 # - keyremap.kmf with the Clip Zip's number before 2026-10-28 (68, not 76).
 mkdir -p theme/FOR-OLDER-ROCKBOX
 sed -e '/^# %hide_special/,/^# file without it\.$/d' \
@@ -21,6 +21,11 @@ sed -e '/^# %hide_special/,/^# file without it\.$/d' \
 python3 tools/keyremap.py --rockbox-4.0 theme/FOR-OLDER-ROCKBOX/keyremap.kmf >/dev/null
 if grep -q '%hide_special' theme/FOR-OLDER-ROCKBOX/tagnavi_user.config; then
   echo "FOR-OLDER-ROCKBOX/tagnavi_user.config still uses %hide_special" >&2
+  exit 1
+fi
+# The comment range above must not have eaten the menus.
+if ! grep -q '^%root_menu' theme/FOR-OLDER-ROCKBOX/tagnavi_user.config; then
+  echo "FOR-OLDER-ROCKBOX/tagnavi_user.config lost its menus" >&2
   exit 1
 fi
 

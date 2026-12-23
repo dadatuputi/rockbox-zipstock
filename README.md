@@ -44,7 +44,7 @@ It was tested in the simulator against Rockbox development builds of 2026-10-25 
 | **Series** | Each series and number, then the book. Two editions of the same book both appear. |
 | **All Books** | Every book, by name. |
 
-The Audiobooks lists leave out Rockbox's [All tracks] and [Random] rows. On Rockbox 4.0 and builds before 2026-11-21, which can't leave them out, the older-build copy of the menus shows them.
+The Audiobooks lists leave out Rockbox's [All tracks] and [Random] rows. On Rockbox 4.0 and builds dated before 261122, which can't leave them out, the older-build copy of the menus shows them.
 
 ### How books are found
 
@@ -81,18 +81,18 @@ Two files in the theme depend on how new your Rockbox is:
 
 | Your Rockbox | `.rockbox/keyremap.kmf` | `.rockbox/tagnavi_user.config` |
 | --- | --- | --- |
-| Development build dated 261121 or later | the one in `.rockbox/` | the one in `.rockbox/` |
-| Development build dated 261029 to 261120 | the one in `.rockbox/` | the one in `FOR-OLDER-ROCKBOX/` |
+| Development build dated 261122 or later | the one in `.rockbox/` | the one in `.rockbox/` |
+| Development build dated 261029 to 261121 | the one in `.rockbox/` | the one in `FOR-OLDER-ROCKBOX/` |
 | Rockbox 4.0, or a development build dated before 261028 | the one in `FOR-OLDER-ROCKBOX/` | the one in `FOR-OLDER-ROCKBOX/` |
 
 To use an older-build copy, copy it from the zip's `FOR-OLDER-ROCKBOX` folder into `/.rockbox/` on the player, replacing the file of the same name.
 
-The build's date is at the end of the Version line in `/.rockbox/rockbox-info.txt`, as YYMMDD in UTC: `Version: 3911cef8da-261223` is a build of 2026-12-23. A build dated 261028 may come from either side of the key renumbering: if it says "key remap failed" at start-up, use the other `keyremap.kmf`.
+The build's date is at the end of the Version line in `/.rockbox/rockbox-info.txt`, as YYMMDD in UTC: `Version: 3911cef8da-261223` is a build of 2026-12-23. A build dated 261028 may come from either side of the key renumbering: if it says "key remap failed" at start-up, use the other `keyremap.kmf`. Likewise a build dated 261121 may or may not have `%hide_special`: if Authors and Series are missing from library > Audiobooks, use the older-build `tagnavi_user.config`.
 
 Why they differ:
 
 - **keyremap.kmf**: on 2026-10-28 Rockbox renumbered the Clip Zip (target 68 became 76), and the file has to carry the number of the build it is for.
-- **tagnavi_user.config**: the Audiobooks lists use `%hide_special`, added on 2026-11-20 (US time; builds dated 261121 have it) to drop [All tracks] and [Random]. Older builds don't know it and leave out every menu line that uses it, so Authors, Series and All Books would be missing.
+- **tagnavi_user.config**: the Audiobooks lists use `%hide_special`, added on 2026-11-20 (US time, early 2026-11-21 UTC; builds dated 261122 or later all have it) to drop [All tracks] and [Random]. Older builds don't know it and leave out every menu line that uses it, so Authors and Series would be missing.
 
 ### Known problems in some builds
 
