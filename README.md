@@ -97,11 +97,14 @@ Why they differ:
 ### Known problems in some builds
 
 - **Freezes after a USB session.** Development builds dated before 261105 can freeze for good after the player has been connected to a computer, until a hard reset. Rockbox fixed two causes on 2026-11-04: a playlist lock left held when the playlist file couldn't be opened after USB (commit `9b1f1e9e`), and a database lock left held during a rebuild (commit `11c4f686`).
-- **Database stuck "not ready", builds dated 261217 and later.** Rockbox's change of 2026-12-16 (`06df23e8`) marks the database as busy when a commit starts, and nothing marks it ready again if the commit has to wait, as it does on the Clip Zip whenever there isn't a free buffer. The library then says "Please reboot to enable", at every start-up once Auto Update has found a changed file, and Initialize Now stays on "Building database" until the player is turned off. Found and tested in the Clip Zip simulator, not yet on a real player. The commit before that change keeps the old database usable while an update waits, as Rockbox always did.
+- **Database stuck "not ready", from Rockbox change `06df23e8`.** That change (2026-12-16, 18:24 UTC) marks the database as busy when a commit starts, and nothing marks it ready again if the commit has to wait for memory. The library then says "Please reboot to enable" after Auto Update has found a changed file. In builds that also have `2c916242` (dated 261218 or later), Initialize Now stays on "Building database" until the player is turned off. Every build dated 261217 or later has the change, and so do the last few dated 261216. The commit before it keeps the old database usable while an update waits, as Rockbox always did.
+  - This was found in the Clip Zip simulator, where a commit always waits. The simulator has no directory cache, whose memory a real player can lend to the commit, so a real player may hit it less often or not at all. It hasn't been tried on one.
 
 ### The build to use
 
-Until Rockbox fixes the database problem, the newest safe development build is the one dated **2026-12-16** (`cdc6f4ce43`). It has the USB freeze fixes and `%hide_special`, so the theme's files work as they are, and the database works. It is on Rockbox's [Clip Zip daily builds](https://www.rockbox.org/dl.cgi?bin=sansaclipzip) page, which keeps only about the last two weeks, so it drops off around the start of January. To install it, unzip `rockbox-sansaclipzip-20261216.zip` onto the player's internal drive, merging its `.rockbox` folder with the one there, then reinstall the theme's files.
+Until Rockbox fixes the database problem, the newest safe development build is commit `cdc6f4ce43`, the daily build listed for **2026-12-16**. It has the USB freeze fixes and `%hide_special`, so the theme's files work as they are. In the simulator its database stays usable. It is on Rockbox's [Clip Zip daily builds](https://www.rockbox.org/dl.cgi?bin=sansaclipzip) page, which keeps only about the last two weeks, so it drops off around the start of January.
+
+To install it, unzip that day's Rockbox package onto the player's internal drive, merging its `.rockbox` folder with the one there, then copy the theme's files again. Afterwards, `/.rockbox/rockbox-info.txt` should start its Version line with `cdc6f4ce43`.
 
 ## Undo
 
