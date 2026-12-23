@@ -21,7 +21,7 @@ The screenshots are screen dumps from the Rockbox simulator for the Clip Zip.
 - A Sansa Clip Zip already running Rockbox. The theme is made for the Clip Zip's 96x96 colour screen only.
 - A computer to copy files to the player: Windows, macOS or Linux.
 
-It was tested in the simulator against Rockbox development builds of 2026-10-25 and 2026-12-23. Two of its files depend on the build; see [Which Rockbox build](#which-rockbox-build).
+It was tested in the simulator against Rockbox development source of 2026-10-25 and 2026-12-23. Two of its files depend on the build; see [Which Rockbox build](#which-rockbox-build).
 
 ## Install
 
@@ -82,12 +82,12 @@ Two files in the theme depend on how new your Rockbox is:
 | Your Rockbox | `.rockbox/keyremap.kmf` | `.rockbox/tagnavi_user.config` |
 | --- | --- | --- |
 | Development build dated 261122 or later | the one in `.rockbox/` | the one in `.rockbox/` |
-| Development build dated 261029 to 261121 | the one in `.rockbox/` | the one in `FOR-OLDER-ROCKBOX/` |
+| Development build dated 261028 to 261121 | the one in `.rockbox/` | the one in `FOR-OLDER-ROCKBOX/` |
 | Rockbox 4.0, or a development build dated before 261028 | the one in `FOR-OLDER-ROCKBOX/` | the one in `FOR-OLDER-ROCKBOX/` |
 
 To use an older-build copy, copy it from the zip's `FOR-OLDER-ROCKBOX` folder into `/.rockbox/` on the player, replacing the file of the same name.
 
-The build's date is at the end of the Version line in `/.rockbox/rockbox-info.txt`, as YYMMDD in UTC: `Version: 3911cef8da-261223` is a build of 2026-12-23. A build dated 261028 may come from either side of the key renumbering: if it says "key remap failed" at start-up, use the other `keyremap.kmf`. Likewise a build dated 261121 may or may not have `%hide_special`: if Authors and Series are missing from library > Audiobooks, use the older-build `tagnavi_user.config`.
+The build's date is at the end of the Version line in `/.rockbox/rockbox-info.txt`, as YYMMDD in UTC: `Version: 3911cef8da-261223` is a build of 2026-12-23. These dates hold for the builds rockbox.org publishes, which are made as each change lands; a build you compiled yourself from older source carries the day you compiled it. A build dated 261028 may come from either side of the key renumbering: if it says "key remap failed" at start-up, use the other `keyremap.kmf`. Likewise a build dated 261121 may or may not have `%hide_special`: if Authors and Series are missing from library > Audiobooks, use the older-build `tagnavi_user.config`.
 
 Why they differ:
 
@@ -96,8 +96,8 @@ Why they differ:
 
 ### Known problems in some builds
 
-- **Freezes after a USB session.** Development builds dated before 261105 can freeze for good after the player has been connected to a computer, until a hard reset. Rockbox fixed two causes that day: a playlist lock left held when the playlist file couldn't be opened after USB (commit `9b1f1e9e`), and a database lock left held during a rebuild (commit `11c4f686`).
-- **Database never finishes, from mid-December.** In the Clip Zip simulator, a development build of 2026-12-23 never finishes committing the database: Initialize Now stays on "Building database" and the library says "Please reboot to enable" after every restart. With Database > Auto Update off and a database already built, it works. The build of 2026-10-25 doesn't have the problem. This hasn't been checked on a real player, and the Rockbox change behind it isn't pinned down; Rockbox's change of 2026-12-17 that moved the database build into the foreground (`2c916242`) is the likeliest.
+- **Freezes after a USB session.** Development builds dated before 261105 can freeze for good after the player has been connected to a computer, until a hard reset. Rockbox fixed two causes on 2026-11-04: a playlist lock left held when the playlist file couldn't be opened after USB (commit `9b1f1e9e`), and a database lock left held during a rebuild (commit `11c4f686`).
+- **Database never finishes, from mid-December.** In the Clip Zip simulator, a development build of 2026-12-23 never finishes committing the database: Initialize Now stays on "Building database" and the library says "Please reboot to enable" after every restart. With Database > Auto Update off and a database already built, it works. The source of 2026-10-25 doesn't have the problem. This hasn't been checked on a real player, and the Rockbox change behind it isn't pinned down; Rockbox's change of 2026-12-17 that moved the database build into the foreground (`2c916242`) is the likeliest.
 
 ## Undo
 

@@ -7,7 +7,7 @@ firmware, and adds menus for audiobooks by author, by series and by title.
 It uses the tags your books already have.
 
 You need a Sansa Clip Zip already running Rockbox. It was tested in the
-simulator against Rockbox development builds of 2026-10-25 and 2026-12-23.
+simulator against Rockbox development source of 2026-10-25 and 2026-12-23.
 On Rockbox 4.0 or an older development build, see "Which Rockbox build"
 below before you start.
 
@@ -87,7 +87,7 @@ The Version line of /.rockbox/rockbox-info.txt on the player ends in the
 build's date, as YYMMDD: "3911cef8da-261223" is a build of 2026-12-23.
 Two files depend on it:
 - Development build dated 261122 or later: use the files as they are.
-- Development build dated 261029 to 261121: copy
+- Development build dated 261028 to 261121: copy
   FOR-OLDER-ROCKBOX/tagnavi_user.config from this zip into /.rockbox/,
   replacing the one there.
 - Rockbox 4.0, or a development build dated before 261028: copy both files
