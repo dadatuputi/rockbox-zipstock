@@ -29,6 +29,26 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # The tag names a file and a release, and a dispatch types it by hand:
+      # hold it to the form the README tags with. And a dispatch builds the
+      # commit it ran on, so a tag that already exists must be that commit -
+      # otherwise the release would carry a zip of one commit under a tag
+      # pointing at another. Dispatch from the tag, or name a new one.
+      - name: The tag is a version, and is this commit
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "::error title=Release::'$TAG' is not a version tag like v1.0.0 or v1.0.0-beta.1"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            git fetch --quiet --depth=1 origin "+refs/tags/$TAG:refs/tags/$TAG"
+            AT=$(git rev-parse "refs/tags/$TAG^{commit}")
+            if [ "$AT" != "$GITHUB_SHA" ]; then
+              echo "::error title=Release::$TAG is $AT, but this run built $GITHUB_SHA. Run the workflow from the tag, or name a new one."
+              exit 1
+            fi
+          fi
+
       - name: Build the zip
         run: |
           ./build.sh
