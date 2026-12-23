@@ -21,7 +21,7 @@ The screenshots are screen dumps from the Rockbox simulator for the Clip Zip.
 - A Sansa Clip Zip already running Rockbox. The theme is made for the Clip Zip's 96x96 colour screen only.
 - A computer to copy files to the player: Windows, macOS or Linux.
 
-It was tested against a Rockbox development build from October 2026. Older releases may lack some of the skin features it uses. See [The back button](#the-back-button) for one known difference between builds.
+It was tested in the simulator against Rockbox development builds of 2026-10-25 and 2026-12-23. Two of its files depend on the build; see [Which Rockbox build](#which-rockbox-build).
 
 ## Install
 
@@ -44,7 +44,7 @@ It was tested against a Rockbox development build from October 2026. Older relea
 | **Series** | Each series and number, then the book. Two editions of the same book both appear. |
 | **All Books** | Every book, by name. |
 
-Rockbox adds [All tracks] and [Random] to the top of the Authors and Series lists. A theme can't remove them.
+The Audiobooks lists leave out Rockbox's [All tracks] and [Random] rows. On Rockbox 4.0 and builds before 2026-11-20, which can't leave them out, the older-build copy of the menus shows them.
 
 ### How books are found
 
@@ -73,7 +73,29 @@ Rockbox doesn't read the chapters inside `.m4b` files. If a book has a cue sheet
 
 Left still goes back as well. Everything else keeps Rockbox's own key layout.
 
-Rockbox checks this file against its own build at start-up. If the build numbers its actions differently, Rockbox shows "key remap failed" and ignores the file. In that case, delete `/.rockbox/keyremap.kmf`. The rest of the theme works without it.
+Rockbox checks this file against its own build at start-up. If they don't match, Rockbox shows "key remap failed" and ignores the file. The theme works without it; the back button then behaves as Rockbox's default. See the next section for the copy that suits older builds.
+
+## Which Rockbox build
+
+Two files in the theme depend on how new your Rockbox is:
+
+| Your Rockbox | `.rockbox/keyremap.kmf` | `.rockbox/tagnavi_user.config` |
+| --- | --- | --- |
+| Development build from 2026-11-20 on | the one in `.rockbox/` | the one in `.rockbox/` |
+| Development build from 2026-10-28 to 2026-11-19 | the one in `.rockbox/` | the one in `FOR-OLDER-ROCKBOX/` |
+| Rockbox 4.0, or a development build before 2026-10-28 | the one in `FOR-OLDER-ROCKBOX/` | the one in `FOR-OLDER-ROCKBOX/` |
+
+To use an older-build copy, copy it from the zip's `FOR-OLDER-ROCKBOX` folder into `/.rockbox/` on the player, replacing the file of the same name. The build date is on the Version line of `/.rockbox/rockbox-info.txt`.
+
+Why they differ:
+
+- **keyremap.kmf**: on 2026-10-28 Rockbox renumbered the Clip Zip (target 68 became 76), and the file has to carry the number of the build it is for.
+- **tagnavi_user.config**: the Audiobooks lists use `%hide_special`, added on 2026-11-20 to drop [All tracks] and [Random]. Older builds don't know it and leave out every menu line that uses it, so Authors, Series and All Books would be missing.
+
+### Known problems in some builds
+
+- **Freezes after a USB session.** Development builds before 2026-11-04 can freeze for good after the player has been connected to a computer, until a hard reset. Rockbox fixed two causes that day: a playlist lock left held when the playlist file couldn't be opened after USB (commit `9b1f1e9e`), and a database lock left held during a rebuild (commit `11c4f686`).
+- **Database never finishes, from mid-December.** In the Clip Zip simulator, a development build of 2026-12-23 never finishes committing the database: Initialize Now stays on "Building database" and the library says "Please reboot to enable" after every restart. With Database > Auto Update off and a database already built, it works. The build of 2026-10-25 doesn't have the problem. This hasn't been checked on a real player, and the Rockbox change behind it isn't pinned down; Rockbox's change of 2026-12-17 that moved the database build into the foreground (`2c916242`) is the likeliest.
 
 ## Undo
 
@@ -107,7 +129,7 @@ python3 tools/checkskin.py <rockbox source> theme theme/.rockbox/wps/zipstock.{s
 ./build.sh
 ```
 
-`Nunito[wght].ttf` is the variable font from [Google Fonts](https://fonts.google.com/specimen/Nunito). The action numbers in `tools/keyremap.py` must match the Rockbox build the file is meant for. They are documented in the script.
+`Nunito[wght].ttf` is the variable font from [Google Fonts](https://fonts.google.com/specimen/Nunito). The action numbers and target number in `tools/keyremap.py` must match the Rockbox build the file is meant for. They are documented in the script; `--rockbox-4.0` writes the older-build copy. `build.sh` writes both older-build copies into the zip's `FOR-OLDER-ROCKBOX` folder.
 
 ### Notes on Rockbox's database menus
 
@@ -116,7 +138,7 @@ These behaviours were found while testing `tagnavi_user.config` in the simulator
 - In a `%format` condition, clauses are joined by spaces. An `&` silently ends the condition.
 - An empty tag compares as `<Untagged>`. Rockbox's own `tagnavi.config` tests for `[Untagged]`, which never matches.
 - A missing track number is stored as -1, and an empty grouping is stored as the track title.
-- `[All tracks]` and `[Random]` are added to every list above the title level, and a config can't remove them.
+- `[All tracks]` and `[Random]` are added to every list above the title level. Since 2026-11-20 a menu line can drop them by ending in `%hide_special`; older builds skip a line that does.
 - A `%format` condition on a text tag only works if the list's own search has opened that tag, or if the database is loaded into RAM. Otherwise the condition silently fails. The book menus carry always-true clauses (`album !~ "~~~"`) to open the tags their formats test.
 
 ### CI and releases

@@ -6,8 +6,10 @@ ZipStock makes Rockbox on the Clip Zip look like the player's original
 firmware, and adds menus for audiobooks by author, by series and by title.
 It uses the tags your books already have.
 
-You need a Sansa Clip Zip already running Rockbox. It was tested against a
-Rockbox development build from October 2026.
+You need a Sansa Clip Zip already running Rockbox. It was tested in the
+simulator against Rockbox development builds of 2026-10-25 and 2026-12-23.
+On Rockbox 4.0 or an older development build, see "Which Rockbox build"
+below before you start.
 
 Install
 1. Connect the player to your computer. Copy the .rockbox folder from this
@@ -67,8 +69,8 @@ How books are found
   Audiobookshelf's Embed Metadata tool writes this format, and any tag
   editor can set it. Only groupings that contain a "#" count as series.
   Books without a series still appear under their author and in All Books.
-- Rockbox adds [All tracks] and [Random] to the top of the Authors and
-  Series lists. A theme can't remove them.
+- The Audiobooks lists leave out Rockbox's [All tracks] and [Random] rows
+  (on builds from 2026-11-20 on).
 
 Covers
 Rockbox shows covers embedded in the file as JPEG, or a cover.jpg or
@@ -80,10 +82,28 @@ Rockbox doesn't read the chapters inside .m4b files. If a book has a cue
 sheet with the same name next to it (Book.cue beside Book.m4b), Next and
 Previous skip between its chapters.
 
-If the player says "key remap failed"
-Your Rockbox build numbers its button actions differently from the one this
-was made for. Delete /.rockbox/keyremap.kmf. Everything else keeps working,
-and the back button behaves as Rockbox's default.
+Which Rockbox build
+The Version line of /.rockbox/rockbox-info.txt on the player gives its
+date. Two files depend on it:
+- Development build from 2026-11-20 on: use the files as they are.
+- Development build from 2026-10-28 to 2026-11-19: copy
+  FOR-OLDER-ROCKBOX/tagnavi_user.config from this zip into /.rockbox/,
+  replacing the one there.
+- Rockbox 4.0, or a development build before 2026-10-28: copy both files
+  in FOR-OLDER-ROCKBOX (keyremap.kmf and tagnavi_user.config) into
+  /.rockbox/, replacing the ones there.
+Without the right tagnavi_user.config, Authors, Series and All Books are
+missing from library > Audiobooks. Without the right keyremap.kmf, the
+player says "key remap failed" at start-up and the back button behaves as
+Rockbox's default; everything else keeps working.
+
+Known problems in some Rockbox builds
+- Development builds before 2026-11-04 can freeze for good after the player
+  has been connected to a computer, until a hard reset. Rockbox fixed this
+  on 2026-11-04.
+- In the simulator, a development build of 2026-12-23 never finishes
+  building the database ("Building database" stays up, and the library
+  says "Please reboot to enable"). Not yet checked on a real player.
 
 To undo
 - Theme: Settings > Theme Settings > Browse Theme Files > cabbiev2.

@@ -14,8 +14,15 @@ TARGET_ID), so a firmware whose action numbers differ refuses the file at
 boot instead of misreading it. Then a lookup table of contexts, then each
 context's mappings, each list ending in a sentinel.
 
-The numbers come from a Clip Zip simulator built from Rockbox's source of
-2026-10-25 (gdb on rockboxui), and from button-target.h and button.h.
+The numbers come from Clip Zip simulators built from Rockbox's source of
+2026-10-25 and 2026-12-23 (gdb on rockboxui), and from button-target.h and
+button.h. The action numbers are the same in both and in Rockbox 4.0, but the
+Clip Zip's TARGET_ID changed from 68 to 76 on 2026-10-28 (Rockbox commit
+cf4afcc1, "configure: Ensure all target_ids are *unique*"). So there are two
+files: the default, for development builds from 2026-10-28 on, and
+--rockbox-4.0, for Rockbox 4.0 and development builds before that date.
+
+    python3 tools/keyremap.py [--rockbox-4.0] [OUT]
 """
 import struct
 import sys
@@ -27,7 +34,8 @@ LAST_ACTION_PLACEHOLDER = 179
 CONTEXT_STD, CONTEXT_TREE, CONTEXT_MAINMENU, CONTEXT_LIST = 0, 2, 4, 6
 CONTEXT_REMAPPED = 0x08000000
 CONTEXT_STOPSEARCHING = 0xFFFFFFFF
-TARGET_ID = 68                      # sansaclipzip
+TARGET_ID = 76                      # sansaclipzip, builds from 2026-10-28
+TARGET_ID_4_0 = 68                  # Rockbox 4.0 and earlier builds
 KEYREMAP_VERSION = 1
 
 # firmware: button-target.h (sansa-clipzip) and export/button.h
@@ -44,19 +52,22 @@ CONTEXTS = [CONTEXT_STD, CONTEXT_TREE, CONTEXT_MAINMENU, CONTEXT_LIST]
 SENTINEL = (CONTEXT_STOPSEARCHING, BUTTON_NONE, BUTTON_NONE)
 
 
-def build():
+def build(target_id=TARGET_ID):
     lut, blocks = [], []
     first = len(CONTEXTS) + 1                  # after the table and its end
     for ctx in CONTEXTS:
         lut.append((CONTEXT_REMAPPED | ctx, first + len(blocks), len(BACK)))
         blocks += BACK + [SENTINEL]
     body = lut + [SENTINEL] + blocks
-    header = (KEYREMAP_VERSION, LAST_ACTION_PLACEHOLDER | (TARGET_ID << 8), len(body) + 1)
+    header = (KEYREMAP_VERSION, LAST_ACTION_PLACEHOLDER | (target_id << 8), len(body) + 1)
     return b"".join(struct.pack("<III", *(v & 0xFFFFFFFF for v in e)) for e in [header] + body)
 
 
 if __name__ == "__main__":
-    out = sys.argv[1] if len(sys.argv) > 1 else "theme/.rockbox/keyremap.kmf"
+    args = sys.argv[1:]
+    old = "--rockbox-4.0" in args
+    args = [a for a in args if a != "--rockbox-4.0"]
+    out = args[0] if args else "theme/.rockbox/keyremap.kmf"
     with open(out, "wb") as f:
-        f.write(build())
+        f.write(build(TARGET_ID_4_0 if old else TARGET_ID))
     print(out)
