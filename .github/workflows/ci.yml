@@ -92,9 +92,9 @@ jobs:
           "$RUNNER_TEMP/rockbox/tools/configure" --target=sansaclipzip --type=C
           make -j"$(nproc)"
 
-      # checkwps parses each skin and loads its fonts and bitmaps (4.0's
-      # parses only), so it runs from the folder holding .rockbox. It checks every file it is given
-      # and fails if any fails; it only warns about a setting in the theme
+      # checkwps parses each skin, loads its fonts (not 4.0's) and checks
+      # that each bitmap exists, so it runs from the folder holding .rockbox.
+      # It checks every file it is given and fails if any fails; it only warns about a setting in the theme
       # file it doesn't know, so a warning fails the step too.
       - name: Check the skins and the theme file
         working-directory: theme
