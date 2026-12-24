@@ -153,6 +153,20 @@ python3 ../.github/ci-tools/skin-extra-checks.py .rockbox/wps/zipstock.{sbs,wps,
 
 `checkwps` exits 0 even when it prints a `WARNING` (an unknown setting in the `.cfg`) or a font `ERROR` (such as `ERROR: Bad font`), so read its output; CI fails on either.
 
+### Why the fonts have their own converter
+
+Rockbox ships a converter, `tools/convttf.c`, and `tools/ttf2fnt.py` writes the same anti-aliased `.fnt` format. The theme keeps its own converter because `convttf` can't produce these fonts:
+
+- **Line height.** `convttf` sizes each line from the font's own ascent and descent. Run on Nunito Bold and ExtraBold, it gives lines of 15 px at 12 px type, 12 px at 10 px type and 20 px at 17 px type. `ttf2fnt.py` measures plain Latin letters instead and adds set padding, giving 16, 11 and 17 px. Those heights are what the 96-pixel screen is laid out for: five 16-pixel rows under the header, and the 17-pixel title and 11-pixel lines on the playing screen. With `convttf`'s heights, the rows and the playing screen no longer fit.
+- **Weights.** `convttf` has no way to pick a weight from a variable font, so it would also need a separate static instance of each weight.
+- **Letter spacing.** Rockbox has no kerning, so `ttf2fnt.py` rounds each letter's width down unless it is nearly whole, to avoid gaps after wide letters such as m. `convttf` makes digits equally wide by default.
+
+`ttf2fnt.py` has known limits:
+
+- Its output depends on the Pillow version and its text-layout library, so the committed `.fnt` files are the reference, and CI doesn't rebuild them. With Pillow 13 and its bundled layout library, it stops at U+0085, a control character.
+- Nunito has no glyphs for the control characters U+0080 to U+009F, so those codes draw the font's empty-box glyph. Codes outside the list in the script draw `?`.
+- The `Nunito[wght].ttf` it was run on isn't pinned by hash in the repository.
+
 `Nunito[wght].ttf` is the variable font from [Google Fonts](https://fonts.google.com/specimen/Nunito). The action numbers and target number in `tools/keyremap.py` must match the Rockbox build the file is meant for. They are documented in the script; `--rockbox-4.0` writes the older-build copy. `build.sh` writes both older-build copies into the zip's `FOR-OLDER-ROCKBOX` folder.
 
 ### Notes on Rockbox's database menus
@@ -179,7 +193,7 @@ It also checks:
 - `keyremap.kmf`, byte for byte, against what `tools/keyremap.py` writes;
 - that the zip holds every file the install notes name.
 
-The fonts aren't rebuilt in CI: `tools/ttf2fnt.py`'s output depends on the Pillow version and its text layout library, so the committed `.fnt` files are the reference.
+The fonts aren't rebuilt in CI: see [Why the fonts have their own converter](#why-the-fonts-have-their-own-converter).
 
 CI doesn't run the simulator. The screenshots are taken by hand with `tools/sim.sh`.
 

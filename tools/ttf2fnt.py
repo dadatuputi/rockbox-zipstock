@@ -2,6 +2,11 @@
 
 Follows tools/convttf.c: glyphs are full font height, row-major, two pixels
 per byte with the first pixel in the low nibble, and 15 means background.
+
+Why not convttf itself: it sizes lines from the font's own ascent and
+descent (15, 12 and 20 px here, against the 16, 11 and 17 px the skins are
+laid out for), can't pick a weight from a variable font, and evens out
+digit widths. See "Why the fonts have their own converter" in README.md.
 """
 import struct, sys
 from PIL import Image, ImageDraw, ImageFont
