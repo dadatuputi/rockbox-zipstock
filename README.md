@@ -12,8 +12,8 @@ The screenshots are screen dumps from the Rockbox simulator for the Clip Zip.
 - **Main menu**: one large picture per page with a lower-case name, the way the original firmware shows it. Up and Down move between pages, and Select opens one. The pages are playing, library, resume, folders, radio and settings.
 - **Lists**: five rows in a rounded font, with a blue selection bar. Long lines start scrolling sooner than Rockbox's default and glide a pixel at a time instead of jumping.
 - **Now Playing**: the cover, author, book, series (or chapter or part number), chapter title, a progress bar, and time gone and left. The volume shows while you change it.
-- **Audiobooks**: the library opens on Authors, Series and All Books, followed by the usual music menus with the books left out.
-- **Resume**: each book picks up where you left it, however you open it.
+- **Audiobooks**: the library opens on Authors, Series and All Books, followed by the usual music menus with the books left out. (Under More, Recently Added, Most Played, Recently Played and Search still include books.)
+- **Resume**: each book picks up where you left it, however you open it. When a book ends and the next one in the list starts by itself, that one resumes too if it is in an `AUDIOBOOKS` folder at the top of the player or the card.
 - **Back button**: a short press goes back one screen, and holding it goes to the main menu, as on the original firmware.
 
 ## Requirements
@@ -21,7 +21,7 @@ The screenshots are screen dumps from the Rockbox simulator for the Clip Zip.
 - A Sansa Clip Zip already running Rockbox. The theme is made for the Clip Zip's 96x96 colour screen only.
 - A computer to copy files to the player: Windows, macOS or Linux.
 
-It was tested in the simulator against Rockbox development source of 2026-10-25 and 2026-12-23. Two of its files depend on the build; see [Which Rockbox build](#which-rockbox-build).
+It was tested in the simulator against Rockbox development source of 2026-10-25 and 2026-12-23, and against the recommended build, `cdc6f4ce43` of 2026-12-16 (see [The build to use](#the-build-to-use)). Two of its files depend on the build; see [Which Rockbox build](#which-rockbox-build).
 
 ## Install
 
@@ -29,7 +29,7 @@ It was tested in the simulator against Rockbox development source of 2026-10-25 
 2. **Copy the theme.** Connect the player and copy the `.rockbox` folder from the zip onto the player's internal drive, not the microSD card. Merge it with the `.rockbox` folder that is already there. None of Rockbox's own files are replaced.
    - macOS and Linux hide folders whose names start with a dot. To show them, press Cmd+Shift+. (period) in Finder, or Ctrl+H in most Linux file managers. Windows shows them as they are.
 3. **Pick the theme.** Eject the player, then go to Settings > Theme Settings > Browse Theme Files > `zipstock`.
-4. **Load the settings.** Go to Settings > General Settings > Manage Settings > Browse .cfg Files > `zipstock-setup`. This sets the main menu order, autoresume, bookmarks and faster scrolling. The main menu pictures come from Rockbox's icons, so leave Settings > Theme Settings > Show Icons on.
+4. **Load the settings.** Go to Settings > General Settings > Manage Settings > Browse .cfg Files > `zipstock-setup`. This sets the main menu order, autoresume, bookmarks and smoother scrolling. The main menu pictures come from Rockbox's icons, so leave Settings > Theme Settings > Show Icons on.
 5. **Build the database.** Go to Settings > General Settings > Database > Initialize Now. It scans in the background, so give it a few minutes for a large library. Then turn the player off and on again.
    - Don't start playback until you've restarted. The scan holds the memory Rockbox needs to load a playlist, so opening Now Playing during the scan shows `playlist_resume(): OOM`. This is harmless: the scan carries on.
    - At start-up Rockbox asks whether to finish the database. Press Select, or wait 5 seconds. Any other button says no.
@@ -51,20 +51,21 @@ The Audiobooks lists leave out Rockbox's [All tracks] and [Random] rows. On Rock
 - A file counts as an audiobook when it is inside a folder named `AUDIOBOOKS`, on the player or the card, or when its name ends in `.m4b`. The music menus leave these files out.
 - Books are listed by their album tag, which holds the book title in most audiobook files. A book with no album tag is listed by its file name.
 - A book split into several files gets one line per file, for example "Book" and "Book, part 2". Picking a book queues the rest of the list, so the next one starts when it ends.
-- Series come from the grouping tag, written as `Series #N`. Several series can be separated by `; `, for example `Harry Potter #5; Wizarding World #5`.
+- Series come from the grouping tag, written as `Series #N`.
+  - A book in several series, tagged for example `Harry Potter #5; Wizarding World #5`, shows that whole tag as one row in Series, sorted by its first series. Rockbox doesn't split a tag, so the book doesn't also appear under Wizarding World.
   - This is the format [Audiobookshelf](https://www.audiobookshelf.org/)'s Embed Metadata tool writes. Any tag editor can set it too.
   - Only groupings that contain a `#` count as series, because Rockbox fills an empty grouping with the track title.
   - Books without a series still appear under their author and in All Books.
 
 ### Covers
 
-Rockbox shows covers embedded in the file as JPEG, or a `cover.jpg` or `folder.jpg` file next to the book. It can't show PNG or progressive JPEG covers, so those books get a plain book picture instead.
+Rockbox shows covers embedded in the file as JPEG, or a `cover.jpg` or `folder.jpg` file next to the book. It can't show PNG covers, so those books get a plain book picture instead. Progressive JPEG covers show in builds dated 261207 or later (a build dated 261206 may or may not), but not in older builds or Rockbox 4.0.
 
 ### Chapters
 
 Rockbox handles chapters through its cue sheet support. Builds dated 261210 or later always have it on (a build dated 261209 may or may not); in older builds, `zipstock-setup` turns it on. Next and Previous then skip between chapters, and holding Select on Now Playing offers Browse Cuesheet, a list of them. For a book with no series, the line under its title shows the chapter, such as "3 of 12" (or the part number, for a book split into several files without chapters).
 
-- **Builds dated 261104 or later** read the chapters stored inside `.m4b` and `.mp3` files, which most `.m4b` audiobooks have. A build dated 261103 may or may not do so. Up to 99 chapters show; in a book with more, the 99th chapter lasts to the end of the book.
+- **Builds dated 261104 or later** read the chapters stored inside `.m4b` and `.mp3` files, which most `.m4b` audiobooks have. A build dated 261103 may or may not do so. Up to 99 chapters show; in a book with more, the 99th chapter lasts to the end of the book. (With a cue sheet of 99 or more tracks, builds dated before 261129, and possibly 261129, jump to track 99 too early.)
 - **Older builds and Rockbox 4.0** read only a cue sheet with the same name beside the book (`Book.cue` beside `Book.m4b`).
 
 When a file has chapters inside it, Rockbox uses those and ignores a cue sheet beside it.
@@ -152,12 +153,12 @@ These behaviours were found while testing `tagnavi_user.config` in the simulator
 - In a `%format` condition, clauses are joined by spaces. An `&` silently ends the condition.
 - An empty tag compares as `<Untagged>`. Rockbox's own `tagnavi.config` tests for `[Untagged]`, which never matches.
 - A missing track number is stored as -1, and an empty grouping is stored as the track title.
-- `[All tracks]` and `[Random]` are added to every list above the title level. Since 2026-11-20 (`0e450f00`) a menu line can drop them by ending in `%hide_special`; older builds skip a line that does.
+- `[All tracks]` and `[Random]` are added to every list above the title level. Since 2026-11-21 UTC (`0e450f00`) a menu line can drop them by ending in `%hide_special`; older builds skip a line that does.
 - A `%format` condition on a text tag only works if the list's own search has opened that tag, or if the database is loaded into RAM. Otherwise the condition silently fails. The book menus carry always-true clauses (`album !~ "~~~"`) to open the tags their formats test.
 
 ### CI and releases
 
-CI runs on every push. It checks three things:
+CI runs on pull requests and on pushes to `main`. It checks three things:
 
 - the skins, against the tag table of the Rockbox source the theme was tested on (`ROCKBOX_SHA` in `.github/workflows/ci.yml`);
 - `keyremap.kmf`, byte for byte, against what `tools/keyremap.py` writes;
@@ -175,6 +176,8 @@ The release workflow runs the same checks, then publishes `zipstock-theme-<tag>.
 
 ## Licence
 
-ZipStock is under the [MIT License](LICENSE): the theme files, menus and tools.
+ZipStock is under the [MIT License](LICENSE): the theme files, menus, bitmaps, screenshots and tools.
+
+Some music lines in `tagnavi_user.config` come from Rockbox's own `tagnavi.config`, so those menus match Rockbox's: the formats `fmt_title` (adapted), `fmt_mostplayed` and `fmt_lastplayed`, and the Search, Recently Added, Most Played and Recently Played lines. They stay under Rockbox's licence, the [GPL v2 or later](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
 
 The fonts are [Nunito](https://github.com/googlefonts/nunito), © 2014 The Nunito Project Authors, under the SIL Open Font License 1.1 (`theme/.rockbox/fonts/Nunito-OFL.txt`).
