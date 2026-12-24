@@ -113,8 +113,10 @@ jobs:
           fi
           cat > notes.md <<NOTES
           Download **zipstock-theme-${TAG}.zip**, unzip it, and follow
-          ZIPSTOCK-README.txt inside: copy the \`.rockbox\` folder onto the Clip Zip,
-          then pick the theme and load \`zipstock-setup\` on the player.
+          ZIPSTOCK-README.txt inside: merge the \`.rockbox\` folder into the one
+          on the Clip Zip (on a Mac, never choose Replace: the README shows a
+          safe \`ditto\` command), save your settings, then pick the theme and
+          load \`zipstock-setup\` on the player.
 
           Needs a Clip Zip already running Rockbox. The README's "Which Rockbox
           build" and "Known problems" sections say which builds it suits and which
