@@ -27,7 +27,7 @@ jobs:
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       # The tag names a file and a release, and a dispatch types it by hand:
       # hold it to the form the README tags with. And a dispatch builds the

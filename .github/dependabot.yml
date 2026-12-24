@@ -1,0 +1,12 @@
+# Weekly update PRs for the workflows' actions, which are pinned by commit
+# SHA with the tag in a comment; Dependabot updates both. There is no
+# package manifest to watch.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
