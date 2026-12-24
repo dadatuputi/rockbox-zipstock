@@ -7,9 +7,10 @@ firmware, and adds menus for audiobooks by author, by series and by title.
 It uses the tags your books already have.
 
 You need a Sansa Clip Zip already running Rockbox. It was tested in the
-simulator against Rockbox development source of 2026-10-25 and 2026-12-23.
-On Rockbox 4.0 or an older development build, see "Which Rockbox build"
-below before you start.
+simulator against Rockbox development source of 2026-10-25 and 2026-12-23,
+and against the recommended build, cdc6f4ce43 of 2026-12-16 (see "Known
+problems in some Rockbox builds" below). On Rockbox 4.0 or an older
+development build, see "Which Rockbox build" below before you start.
 
 Install
 1. Connect the player to your computer. Copy the .rockbox folder from this
@@ -22,16 +23,17 @@ Install
    Browse Theme Files > zipstock.
 3. Go to Settings > General Settings > Manage Settings > Browse .cfg Files >
    zipstock-setup. This sets the main menu order, autoresume, bookmarks and
-   faster scrolling. The main menu pictures come from Rockbox's icons, so
+   smoother scrolling. The main menu pictures come from Rockbox's icons, so
    leave Settings > Theme Settings > Show Icons on.
 4. Build the database once: Settings > General Settings > Database >
    Initialize Now. It scans in the background; give it a few minutes for a
    large library. Don't start playback until you have restarted: the scan
    holds the memory Rockbox needs to load a playlist, so opening Now Playing
    meanwhile shows "playlist_resume(): OOM". That is harmless; the scan
-   carries on. Then turn the player off and on. At start-up Rockbox asks whether to finish the database: press
-   Select, or wait 5 seconds. Any other button says no. After that the
-   database updates itself at start-up when files change.
+   carries on. Then turn the player off and on. At start-up Rockbox asks
+   whether to finish the database: press Select, or wait 5 seconds. Any
+   other button says no. After that the database updates itself at
+   start-up when files change.
 5. Go to library > Audiobooks.
 
 What it does
@@ -39,7 +41,8 @@ What it does
   move between pages, and Select opens one. The pages are playing, library,
   resume, folders, radio and settings.
 - Lists: five rows in a rounded font, with a blue selection bar. Long lines
-  scroll sooner and faster than Rockbox's default.
+  start scrolling sooner than Rockbox's default and glide a pixel at a time
+  instead of jumping.
 - Now Playing: the cover, author, book, series (or chapter or part
   number), chapter title, a progress bar, and time gone and left. The
   volume shows while you change it.
@@ -51,8 +54,11 @@ What it does
     Series      each series and number, then the book. Two editions of the
                 same book both appear.
     All Books   every book, by name.
-  The usual music menus follow, with the books left out.
-- Each book resumes where you left it, however you open it.
+  The usual music menus follow, with the books left out. (Under More,
+  Recently Added, Most Played, Recently Played and Search still include
+  books.)
+- Each book resumes where you left it, however you open it. This covers
+  books in an AUDIOBOOKS folder at the top of the player or the card.
 - The back button goes back one screen, and holding it goes to the main
   menu. Left still goes back as well. Only that button changes.
 
@@ -64,18 +70,22 @@ How books are found
 - A book split into several files gets one line per file: "Book",
   "Book, part 2". Picking a book queues the rest of the list, so the next
   one starts when it ends.
-- Series come from the grouping tag, written as "Series #N". Several series
-  can be separated by "; ", as in "Harry Potter #5; Wizarding World #5".
-  Audiobookshelf's Embed Metadata tool writes this format, and any tag
-  editor can set it. Only groupings that contain a "#" count as series.
-  Books without a series still appear under their author and in All Books.
+- Series come from the grouping tag, written as "Series #N". A book in
+  several series, tagged for example "Harry Potter #5; Wizarding World
+  #5", shows that whole tag as one row in Series, sorted by its first
+  series: Rockbox doesn't split a tag. Audiobookshelf's Embed Metadata
+  tool writes this format, and any tag editor can set it. Only groupings
+  that contain a "#" count as series. Books without a series still appear
+  under their author and in All Books.
 - The Audiobooks lists leave out Rockbox's [All tracks] and [Random] rows
   (on builds dated 261122 or later).
 
 Covers
 Rockbox shows covers embedded in the file as JPEG, or a cover.jpg or
-folder.jpg file next to the book. It can't show PNG or progressive JPEG
-covers, so those books get a plain book picture instead.
+folder.jpg file next to the book. It can't show PNG covers, so those books
+get a plain book picture instead. Progressive JPEG covers show in builds
+dated 261207 or later (a build dated 261206 may or may not), but not in
+older builds or Rockbox 4.0.
 
 Chapters
 Rockbox handles chapters through its cue sheet support. Builds dated
@@ -88,7 +98,8 @@ split into several files without chapters).
 - Builds dated 261104 or later read the chapters stored inside .m4b and
   .mp3 files, which most .m4b audiobooks have. A build dated 261103 may or
   may not do so. Up to 99 chapters show; in a book with more, the 99th
-  chapter lasts to the end of the book.
+  chapter lasts to the end of the book. (With a cue sheet of 99 or more
+  tracks, builds dated before 261129 jump to track 99 too early.)
 - Older builds and Rockbox 4.0 read only a cue sheet with the same name
   beside the book (Book.cue beside Book.m4b).
 When a file has chapters inside it, Rockbox uses those and ignores a cue
@@ -96,8 +107,8 @@ sheet beside it.
 
 Which Rockbox build
 The Version line of /.rockbox/rockbox-info.txt on the player ends in the
-build's date, as YYMMDD: "3911cef8da-261223" is a build of 2026-12-23.
-Two files depend on it:
+build's date, as YYMMDD in UTC: "3911cef8da-261223" is a build of
+2026-12-23. Two files depend on it:
 - Development build dated 261122 or later: use the files as they are.
 - Development build dated 261028 to 261121: copy
   FOR-OLDER-ROCKBOX/tagnavi_user.config from this zip into /.rockbox/,
@@ -114,16 +125,16 @@ may need either keyremap.kmf: if one says "key remap failed", try the
 other.
 
 Known problems in some Rockbox builds
-- Development builds dated before 261105 can freeze for good after the player
-  has been connected to a computer, until a hard reset. Rockbox fixed this
-  on 2026-11-04.
+- Development builds dated before 261105 can freeze for good after the
+  player has been connected to a computer, until a hard reset. Rockbox
+  fixed this on 2026-11-04.
 - Builds dated 261217 or later (and the last few dated 261216) can leave
   the database stuck "not ready": the library says "Please reboot to
   enable" after every start-up while Auto Update is on, as zipstock-setup
   sets it. From 261218 (and the last few dated 261217) Initialize Now and
   Update Now can also stay on "Building database" until the player is
-  turned off. Found
-  in the simulator, not yet on a real player, which may be less affected.
+  turned off. Found in the simulator, not yet on a real player, which may
+  be less affected.
   The newest build without the problem that can still be downloaded, with
   the freeze fixes, is the daily build listed for 2026-12-16 at
   www.rockbox.org/dl.cgi?bin=sansaclipzip, while it's still listed. To
@@ -136,7 +147,10 @@ To undo
 - Audiobook menus: delete /.rockbox/tagnavi_user.config.
 - Back button: delete /.rockbox/keyremap.kmf and restart the player.
 
-ZipStock is under the MIT License (ZIPSTOCK-LICENSE.txt).
+ZipStock is under the MIT License (ZIPSTOCK-LICENSE.txt). The music
+formats in tagnavi_user.config (fmt_title, fmt_song, fmt_mostplayed,
+fmt_lastplayed) are copied from Rockbox's own tagnavi.config and stay under
+its licence (GPL v2 or later).
 Fonts: Nunito, (c) 2014 The Nunito Project Authors, under the SIL Open Font
-License 1.1 (fonts/Nunito-OFL.txt), converted to Rockbox's anti-aliased
-format.
+License 1.1 (.rockbox/fonts/Nunito-OFL.txt), converted to Rockbox's
+anti-aliased format.
