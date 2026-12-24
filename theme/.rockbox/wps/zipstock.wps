@@ -42,14 +42,16 @@
 %?C<%Cd|%xd(nocover)>
 #
 # Beside the cover: author, book, then the series (grouping tag), or else
-# the part number when the file has one
+# the chapter as "3 of 12" when the book has chapters, or else the part
+# number when the file has one. With chapters, %in is "3/12": the "/" can
+# only be second or third, as Rockbox keeps at most 99 chapters.
 %V(49,16,45,40,2)
 %Vf(ffffff)
 %s%?ia<%ia|%?iA<%iA|%?d(2)<%d(2)>>>
 %Vf(a8a8a8)
 %s%?id<%id|%?d(1)<%d(1)>>
 %Vf(a8a8a8)
-%?iG<%s%iG|%?in<part %in>>
+%?iG<%s%iG|%?if(%ss(1,1,%in),=,/)<%s%ss(0,1,%in) of %ss(2,-1,%in)|%?if(%ss(2,1,%in),=,/)<%s%ss(0,2,%in) of %ss(3,-1,%in)|%?in<part %in>>>>
 #
 # Chapter or track title, across the screen
 %V(3,59,90,16,1)

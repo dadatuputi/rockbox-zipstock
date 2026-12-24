@@ -11,7 +11,7 @@ The screenshots are screen dumps from the Rockbox simulator for the Clip Zip.
 
 - **Main menu**: one large picture per page with a lower-case name, the way the original firmware shows it. Up and Down move between pages, and Select opens one. The pages are playing, library, resume, folders, radio and settings.
 - **Lists**: five rows in a rounded font, with a blue selection bar. Long lines start scrolling sooner than Rockbox's default and glide a pixel at a time instead of jumping.
-- **Now Playing**: the cover, author, book, series (or part number), chapter title, a progress bar, and time gone and left. The volume shows while you change it.
+- **Now Playing**: the cover, author, book, series (or chapter or part number), chapter title, a progress bar, and time gone and left. The volume shows while you change it.
 - **Audiobooks**: the library opens on Authors, Series and All Books, followed by the usual music menus with the books left out.
 - **Resume**: each book picks up where you left it, however you open it.
 - **Back button**: a short press goes back one screen, and holding it goes to the main menu, as on the original firmware.
@@ -62,7 +62,12 @@ Rockbox shows covers embedded in the file as JPEG, or a `cover.jpg` or `folder.j
 
 ### Chapters
 
-Rockbox doesn't read the chapters inside `.m4b` files. If a book has a cue sheet with the same name next to it (for example `Book.cue` beside `Book.m4b`), `zipstock-setup` turns on cue sheet support. Then Next and Previous skip between chapters.
+`zipstock-setup` turns on cue sheet support, which is how Rockbox handles chapters. Next and Previous then skip between chapters, and holding Select on Now Playing offers Browse Cuesheet, a list of them. For a book with no series, the line under its title shows which chapter is playing, such as "3 of 12".
+
+- **Builds dated 261029 or later** read the chapters stored inside `.m4b` and `.mp3` files, as most audiobooks have. A build dated 261028 may or may not. Up to 99 chapters show; in a book with more, the 99th runs to the end.
+- **Older builds and Rockbox 4.0** read only a cue sheet with the same name beside the book (`Book.cue` beside `Book.m4b`).
+
+When a file has chapters inside it, Rockbox uses those and ignores a cue sheet beside it.
 
 ## The back button
 
