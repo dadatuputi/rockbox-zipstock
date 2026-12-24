@@ -19,24 +19,28 @@ Install
    are replaced.
    macOS and Linux hide folders whose names start with a dot. To show them,
    press Cmd+Shift+. in Finder, or Ctrl+H in most Linux file managers.
-   On a Mac, never choose Replace: it deletes the player's whole .rockbox
-   folder, Rockbox's own files with it. Hold Option while you drag and
-   choose Merge, which keeps the newer of two files with the same name.
-   Or, in Terminal, ditto merges the folders and replaces files of the
-   same name (use your folder and your player's name in Finder):
-     ditto ~/Downloads/zipstock-theme-<version>/.rockbox \
-           "/Volumes/<player>/.rockbox"
    If you made your own /.rockbox/tagnavi_user.config or keyremap.kmf,
-   copy them somewhere else first: this theme's files replace them.
-2. Eject the player. On the player, go to Settings > Theme Settings >
-   Browse Theme Files > zipstock.
-3. To be able to go back to your own settings later, save them first:
-   Settings > General Settings > Manage Settings > Save .cfg File. Then go
-   to Settings > General Settings > Manage Settings > Browse .cfg Files >
-   zipstock-setup. This sets the main menu order, autoresume, bookmarks and
-   smoother scrolling. The main menu pictures come from Rockbox's icons, so
-   leave Settings > Theme Settings > Show Icons on.
-4. Build the database once: Settings > General Settings > Database >
+   move them somewhere else first: this theme's files take their place.
+   On a Mac, never choose Replace: it deletes the player's whole .rockbox
+   folder, Rockbox's own files with it, and the player then stops at its
+   boot screen until Rockbox is copied back over USB. Copy in Terminal
+   instead; ditto merges the folders and replaces files of the same name
+   (use your unzipped folder and your player's name as Finder shows it):
+     ditto --norsrc ~/Downloads/zipstock-theme-<version>/.rockbox \
+           "/Volumes/<player>/.rockbox"
+   Finder can merge if you hold Option while dragging and choose Merge,
+   but it offers Merge only when the folders' top-level contents differ,
+   so a second copy (an update, say) gets only Stop and Replace. Then
+   click Stop and use ditto.
+2. Eject the player. So that you can go back to your own settings later,
+   save them now, before picking the theme (the file also saves which
+   theme is in use): Settings > Manage Settings > Save .cfg File.
+3. Go to Settings > Theme Settings > Browse Theme Files > zipstock.
+4. Go to Settings > Manage Settings > Browse .cfg Files > zipstock-setup.
+   This sets the main menu order, autoresume, bookmarks and smoother
+   scrolling. The main menu pictures come from Rockbox's icons, so leave
+   Settings > Theme Settings > Show Icons on.
+5. Build the database once: Settings > General Settings > Database >
    Initialize Now. It scans in the background; give it a few minutes for a
    large library. Don't start playback until you have restarted: the scan
    holds the memory Rockbox needs to load a playlist, so opening Now Playing
@@ -45,7 +49,7 @@ Install
    whether to finish the database: press Select, or wait 5 seconds. Any
    other button says no. After that the database updates itself at
    start-up when files change.
-5. Go to library > Audiobooks.
+6. Go to library > Audiobooks.
 
 What it does
 - Main menu: one large picture per page with a lower-case name. Up and Down
@@ -153,20 +157,21 @@ Known problems in some Rockbox builds
   www.rockbox.org/dl.cgi?bin=sansaclipzip, while it's still listed (the
   page keeps about two weeks): download it and keep a copy. After that,
   the only ways to get it are a kept copy or building Rockbox yourself
-  from that commit. To
-  install it, unzip that package onto the player's internal drive,
-  merging its .rockbox folder with the one there, then copy this theme's
-  files again. Its Version line starts with cdc6f4ce43.
+  from that commit. To install it, unzip that package onto the player's
+  internal drive, merging its .rockbox folder with the one there (on a
+  Mac, with ditto as in step 1), then copy this theme's files again. Its
+  Version line starts with cdc6f4ce43.
 
 To undo
 - Theme: Settings > Theme Settings > Browse Theme Files > cabbiev2.
 - Audiobook menus: delete /.rockbox/tagnavi_user.config.
 - Back button: delete /.rockbox/keyremap.kmf and restart the player.
 - Settings: deleting files doesn't undo zipstock-setup. Load the settings
-  you saved first (Manage Settings > Browse .cfg Files), or choose Reset
-  Settings there for Rockbox's defaults, which also resets the theme.
-- Your own files: if the theme replaced your own tagnavi_user.config or
-  keyremap.kmf, copy your saved ones back.
+  you saved in step 2 (Settings > Manage Settings > Browse .cfg Files),
+  which also puts back your theme, or choose Reset Settings there for
+  Rockbox's defaults, which also resets the theme to cabbiev2.
+- Your own files: if you moved aside your own tagnavi_user.config or
+  keyremap.kmf, copy them back.
 
 ZipStock is under the MIT License (ZIPSTOCK-LICENSE.txt). Some music lines
 in tagnavi_user.config come from Rockbox's own tagnavi.config, so those
