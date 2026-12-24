@@ -15,6 +15,7 @@ start)
   (cd "$B" && SDL_AUDIODRIVER=dummy ./rockboxui --nobackground --debugwps > "$B/sim.log" 2>&1 &)
   sleep 6 ;;
 key)
+  : "${2:?usage: $0 key NAME [N]}"
   n=${3:-1}
   for _ in $(seq "$n"); do
     W=$(win); xdotool windowfocus "$W" 2>/dev/null
@@ -22,13 +23,15 @@ key)
     xdotool keyup --window "$W" "$2"; sleep 0.6
   done ;;
 shot)
+  : "${2:?usage: $0 shot NAME}"
   rm -f "$B"/simdisk/dump*.bmp
   W=$(win); xdotool windowfocus "$W"; xdotool key --window "$W" F5; sleep 1.2
   f=$(ls -t "$B"/simdisk/dump*.bmp 2>/dev/null | head -1); mkdir -p "$SHOTS"
   if [ -n "$f" ]; then mv "$f" "$SHOTS/$2.bmp" && echo "saved $2"; else echo "no dump"; fi ;;
 stop)
-  # The simulator ignores SIGTERM while running; only this one process.
-  pkill -9 -x rockboxui; sleep 1 ;;
+  # Stops every rockboxui on this machine: ask first, then force.
+  pkill -x rockboxui; sleep 2
+  pkill -9 -x rockboxui 2>/dev/null; sleep 1 ;;
 *)
   echo "usage: $0 start | key NAME [N] | shot NAME | stop" >&2; exit 2 ;;
 esac
