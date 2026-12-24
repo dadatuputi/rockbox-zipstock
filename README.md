@@ -155,11 +155,12 @@ python3 ../.github/ci-tools/skin-extra-checks.py .rockbox/wps/zipstock.{sbs,wps,
 
 ### Why the fonts have their own converter
 
-Rockbox ships a converter, `tools/convttf.c`, and `tools/ttf2fnt.py` writes the same anti-aliased `.fnt` format. The theme keeps its own converter because `convttf` can't produce these fonts:
+Rockbox ships a converter, `tools/convttf.c`, and `tools/ttf2fnt.py` writes the same anti-aliased `.fnt` format. `convttf` can match the fonts' line heights and ascents (16/12, 11/9 and 17/14 px) with its options, for example `-X 72 -p 12 -Ta 1 -Td 1` for the list font. What it can't match:
 
-- **Line height.** `convttf` sizes each line from the font's own ascent and descent. Run on Nunito Bold and ExtraBold, it gives lines of 15 px at 12 px type, 12 px at 10 px type and 20 px at 17 px type. `ttf2fnt.py` measures plain Latin letters instead and adds set padding, giving 16, 11 and 17 px. Those heights are what the 96-pixel screen is laid out for: five 16-pixel rows under the header, and the 17-pixel title and 11-pixel lines on the playing screen. With `convttf`'s heights, the rows and the playing screen no longer fit.
-- **Weights.** `convttf` has no way to pick a weight from a variable font, so it would also need a separate static instance of each weight.
-- **Letter spacing.** Rockbox has no kerning, so `ttf2fnt.py` rounds each letter's width down unless it is nearly whole, to avoid gaps after wide letters such as m. `convttf` makes digits equally wide by default.
+- **Letter widths.** `convttf` sets each letter's width from its drawn bitmap. `ttf2fnt.py` uses the letter's advance, rounded down unless nearly whole, because Rockbox has no kerning and rounding up leaves gaps after wide letters such as m. On the 16-px font, 29 of the 94 printable ASCII letters come out different with `convttf`, most of them 1 px wider (e, c, r, t, v, x, y, T and others). On a 96-pixel screen, that moves where lines are cut off and where scrolling starts.
+- **Weights.** `convttf` can't pick a weight from a variable font. It would need a separate static Bold and ExtraBold, such as the ones Nunito also publishes.
+
+Switching would change how every line of text looks, so the theme keeps `ttf2fnt.py`.
 
 `ttf2fnt.py` has known limits:
 
