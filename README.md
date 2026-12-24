@@ -130,7 +130,7 @@ To install it, unzip that day's Rockbox package onto the player's internal drive
 | `tools/images.py` | Draws the bitmaps. |
 | `tools/keyremap.py` | Writes `keyremap.kmf`. |
 | `tools/sim.sh` | Drives a Rockbox simulator under Xvfb, for screenshots. |
-| `build.sh` | Builds `zipstock-theme.zip`. |
+| `build.sh` | Builds `zipstock-theme.zip`, the same bytes from the same commit. |
 
 ### Rebuilding the assets
 
