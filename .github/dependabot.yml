@@ -1,6 +1,6 @@
 # Weekly update PRs for the workflows' actions, which are pinned by commit
-# SHA with the tag in a comment; Dependabot updates both. There is no
-# package manifest to watch.
+# SHA with the tag in a comment (Dependabot updates both), and for the
+# hash-pinned Python tools CI installs.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -10,3 +10,7 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /.github/ci-tools
+    schedule:
+      interval: weekly

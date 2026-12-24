@@ -29,7 +29,9 @@ jobs:
           python-version: "3.12"
 
       # checkskin.py opens the bitmaps to check their sizes against the skins.
-      - run: pip install pillow
+      # Version and hashes pinned in .github/ci-tools/ci.txt (pip-compile
+      # --generate-hashes from ci.in); Dependabot keeps it current.
+      - run: pip install --require-hashes -r .github/ci-tools/ci.txt
 
       - name: Fetch Rockbox's skin tag table
         run: |
