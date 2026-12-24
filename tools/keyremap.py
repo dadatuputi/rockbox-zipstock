@@ -14,9 +14,13 @@ TARGET_ID), so a firmware whose action numbers differ refuses the file at
 boot instead of misreading it. Then a lookup table of contexts, then each
 context's mappings, each list ending in a sentinel.
 
+Rockbox's own Key Remap plugin writes the same format, but only on the
+player, by hand, a key at a time; this script makes the file reproducible.
+
 The numbers come from Clip Zip simulators built from Rockbox's source of
 2026-10-25 and 2026-12-23 (gdb on rockboxui), and from button-target.h and
-button.h. The action numbers are the same in both and in Rockbox 4.0 (its
+button.h. CI compiles .github/ci-tools/keyremap-constants.c against each
+Rockbox source it tests and fails if any of them differ. The action numbers are the same in both and in Rockbox 4.0 (its
 apps/action.h at tag v4.0-final differs only in touchscreen-only actions,
 which the Clip Zip doesn't build), but the
 Clip Zip's TARGET_ID changed from 68 to 76 on 2026-10-28 (Rockbox commit

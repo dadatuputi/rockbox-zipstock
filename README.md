@@ -128,7 +128,6 @@ To install it, unzip that day's Rockbox package onto the player's internal drive
 | `INSTALL.txt` | The plain-text install notes that ship inside the zip as `ZIPSTOCK-README.txt`. |
 | `tools/ttf2fnt.py` | Converts a TTF font to Rockbox's anti-aliased `.fnt` format. |
 | `tools/images.py` | Draws the bitmaps. |
-| `tools/checkskin.py` | Checks the skins against Rockbox's own tag table. |
 | `tools/keyremap.py` | Writes `keyremap.kmf`. |
 | `tools/sim.sh` | Drives a Rockbox simulator under Xvfb, for screenshots. |
 | `build.sh` | Builds `zipstock-theme.zip`. |
@@ -136,12 +135,18 @@ To install it, unzip that day's Rockbox package onto the player's internal drive
 ### Rebuilding the assets
 
 ```sh
-pip3 install pillow
+pip3 install --require-hashes -r .github/ci-tools/ci.txt
 python3 tools/images.py theme/.rockbox/wps/zipstock
 python3 tools/ttf2fnt.py Nunito[wght].ttf theme/.rockbox/fonts
 python3 tools/keyremap.py theme/.rockbox/keyremap.kmf
-python3 tools/checkskin.py <rockbox source> theme theme/.rockbox/wps/zipstock.{sbs,wps,fms}
 ./build.sh
+```
+
+To check the skins, build Rockbox's own `checkwps` for the Clip Zip from a Rockbox source tree and run it from `theme/`:
+
+```sh
+mkdir cw && cd cw && <rockbox>/tools/configure --target=sansaclipzip --type=C && make
+cd ../theme && ../cw/checkwps.sansaclipzip .rockbox/wps/zipstock.sbs   # and .wps, .fms, themes/zipstock.cfg
 ```
 
 `Nunito[wght].ttf` is the variable font from [Google Fonts](https://fonts.google.com/specimen/Nunito). The action numbers and target number in `tools/keyremap.py` must match the Rockbox build the file is meant for. They are documented in the script; `--rockbox-4.0` writes the older-build copy. `build.sh` writes both older-build copies into the zip's `FOR-OLDER-ROCKBOX` folder.
@@ -158,11 +163,19 @@ These behaviours were found while testing `tagnavi_user.config` in the simulator
 
 ### CI and releases
 
-CI runs on pull requests and on pushes to `main`. It checks three things:
+CI runs on pull requests and on pushes to `main`. For two Rockbox sources, the recommended build and the newest one tested (both pinned by commit in `.github/workflows/ci.yml`), it builds Rockbox's own `checkwps` and checks:
 
-- the skins, against the tag table of the Rockbox source the theme was tested on (`ROCKBOX_SHA` in `.github/workflows/ci.yml`);
+- the skins and the theme file, loaded as the player would load them;
+- the action, context, button and target numbers in `tools/keyremap.py`, against that source's headers.
+
+It also checks:
+
+- that every `%xd` draws a sub-image its bitmap has (`checkwps` doesn't);
+- the bitmaps, byte for byte, against what `tools/images.py` draws;
 - `keyremap.kmf`, byte for byte, against what `tools/keyremap.py` writes;
 - that the zip holds every file the install notes name.
+
+The fonts aren't rebuilt in CI: `tools/ttf2fnt.py`'s output depends on the Pillow version and its text layout library, so the committed `.fnt` files are the reference.
 
 CI doesn't run the simulator. The screenshots are taken by hand with `tools/sim.sh`.
 
@@ -172,7 +185,7 @@ To release, push a tag, or run **Release** from the Actions tab and give it the 
 git tag v1.0.0 && git push origin v1.0.0
 ```
 
-The release workflow runs the same checks, then publishes `zipstock-theme-<tag>.zip`. A tag containing a hyphen, such as `v1.1.0-beta.1`, is published as a prerelease.
+The release workflow runs the same checks and refuses a commit that isn't on `main`. Then it publishes `zipstock-theme-<tag>.zip` with a `SHA256SUMS` file, and signed build provenance once the repository is public. A tag containing a hyphen, such as `v1.1.0-beta.1`, is published as a prerelease.
 
 ## Licence
 
