@@ -13,7 +13,7 @@ The screenshots are screen dumps from the Rockbox simulator for the Clip Zip.
 - **Lists**: five rows in a rounded font, with a blue selection bar. Long lines start scrolling sooner than Rockbox's default and glide a pixel at a time instead of jumping.
 - **Now Playing**: the cover, author, book, series (or chapter or part number), chapter title, a progress bar, and time gone and left. The volume shows while you change it.
 - **Audiobooks**: the library opens on Authors, Series and All Books, followed by the usual music menus with the books left out. (Under More, Recently Added, Most Played, Recently Played and Search still include books.)
-- **Resume**: each book picks up where you left it, however you open it. This covers books in an `AUDIOBOOKS` folder at the top of the player or the card.
+- **Resume**: each book picks up where you left it, however you open it. When a book ends and the next one in the list starts by itself, that one resumes too if it is in an `AUDIOBOOKS` folder at the top of the player or the card.
 - **Back button**: a short press goes back one screen, and holding it goes to the main menu, as on the original firmware.
 
 ## Requirements
@@ -65,7 +65,7 @@ Rockbox shows covers embedded in the file as JPEG, or a `cover.jpg` or `folder.j
 
 Rockbox handles chapters through its cue sheet support. Builds dated 261210 or later always have it on (a build dated 261209 may or may not); in older builds, `zipstock-setup` turns it on. Next and Previous then skip between chapters, and holding Select on Now Playing offers Browse Cuesheet, a list of them. For a book with no series, the line under its title shows the chapter, such as "3 of 12" (or the part number, for a book split into several files without chapters).
 
-- **Builds dated 261104 or later** read the chapters stored inside `.m4b` and `.mp3` files, which most `.m4b` audiobooks have. A build dated 261103 may or may not do so. Up to 99 chapters show; in a book with more, the 99th chapter lasts to the end of the book. (With a cue sheet of 99 or more tracks, builds dated before 261129 jump to track 99 too early.)
+- **Builds dated 261104 or later** read the chapters stored inside `.m4b` and `.mp3` files, which most `.m4b` audiobooks have. A build dated 261103 may or may not do so. Up to 99 chapters show; in a book with more, the 99th chapter lasts to the end of the book. (With a cue sheet of 99 or more tracks, builds dated before 261129, and possibly 261129, jump to track 99 too early.)
 - **Older builds and Rockbox 4.0** read only a cue sheet with the same name beside the book (`Book.cue` beside `Book.m4b`).
 
 When a file has chapters inside it, Rockbox uses those and ignores a cue sheet beside it.
@@ -79,7 +79,7 @@ When a file has chapters inside it, Rockbox uses those and ignores a cue sheet b
 
 Left still goes back as well. Everything else keeps Rockbox's own key layout.
 
-Rockbox checks this file against its own build at start-up. If they don't match, Rockbox shows "key remap failed" and ignores the file. The theme works without it; the back button then behaves as Rockbox's default. See the next section for the copy that suits older builds. For any other build, Rockbox's own Key Remap app (Plugins > Applications > Key Remap) can make a `keyremap.kmf` that matches it.
+Rockbox checks this file against its own build at start-up. If they don't match, Rockbox shows "key remap failed" and ignores the file. The theme works without it; the back button then behaves as Rockbox's default. See the next section for the copy that suits older builds.
 
 ## Which Rockbox build
 
@@ -178,6 +178,6 @@ The release workflow runs the same checks, then publishes `zipstock-theme-<tag>.
 
 ZipStock is under the [MIT License](LICENSE): the theme files, menus, bitmaps, screenshots and tools.
 
-The music formats `fmt_title`, `fmt_song`, `fmt_mostplayed` and `fmt_lastplayed` in `tagnavi_user.config` are copied from Rockbox's own `tagnavi.config`, so the music menus match Rockbox's, and stay under its licence (GPL v2 or later).
+Some music lines in `tagnavi_user.config` come from Rockbox's own `tagnavi.config`, so those menus match Rockbox's: the formats `fmt_title` (adapted), `fmt_mostplayed` and `fmt_lastplayed`, and the Search, Recently Added, Most Played and Recently Played lines. They stay under Rockbox's licence, the [GPL v2 or later](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
 
 The fonts are [Nunito](https://github.com/googlefonts/nunito), © 2014 The Nunito Project Authors, under the SIL Open Font License 1.1 (`theme/.rockbox/fonts/Nunito-OFL.txt`).
