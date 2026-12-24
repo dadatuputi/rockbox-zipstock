@@ -14,9 +14,10 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same pull request cancels the run it replaces.
+# A newer push to the same pull request cancels the run it replaces; any
+# other run (a push to main, a release's checks) has a group of its own.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -91,8 +92,8 @@ jobs:
           "$RUNNER_TEMP/rockbox/tools/configure" --target=sansaclipzip --type=C
           make -j"$(nproc)"
 
-      # checkwps parses each skin and loads its fonts and bitmaps, so it runs
-      # from the folder holding .rockbox. It checks every file it is given
+      # checkwps parses each skin and loads its fonts and bitmaps (4.0's
+      # parses only), so it runs from the folder holding .rockbox. It checks every file it is given
       # and fails if any fails; it only warns about a setting in the theme
       # file it doesn't know, so a warning fails the step too.
       - name: Check the skins and the theme file
@@ -124,7 +125,7 @@ jobs:
           grep -v '^root menu order:' .rockbox/zipstock-setup.cfg > .rockbox/ci-setup-check.cfg
           "$RUNNER_TEMP/cw/checkwps.sansaclipzip" .rockbox/ci-setup-check.cfg | tee "$RUNNER_TEMP/setup.txt"
           rm .rockbox/ci-setup-check.cfg
-          if grep -E "WARNING|ERROR" "$RUNNER_TEMP/setup.txt" | grep -vq "Invalid setting: cuesheet support = "; then
+          if grep -vqF "Invalid setting: cuesheet support = " < <(grep -E "WARNING|ERROR" "$RUNNER_TEMP/setup.txt"); then
             echo "::error::checkwps reported a problem with zipstock-setup.cfg (see above)"
             exit 1
           fi
