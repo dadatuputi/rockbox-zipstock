@@ -180,7 +180,7 @@ in tagnavi_user.config come from Rockbox's own tagnavi.config, so those
 menus match Rockbox's: the formats fmt_title (adapted), fmt_mostplayed and
 fmt_lastplayed, and the Search, Recently Added, Most Played and Recently
 Played lines. They stay under Rockbox's licence, the GPL v2 or later
-(https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
+(ZIPSTOCK-GPL-2.0.txt).
 Fonts: Nunito, (c) 2014 The Nunito Project Authors, under the SIL Open Font
 License 1.1 (.rockbox/fonts/Nunito-OFL.txt), converted to Rockbox's
 anti-aliased format.

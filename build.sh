@@ -18,6 +18,7 @@ cp -R theme/.rockbox "$STAGE/.rockbox"
 find "$STAGE" -name .DS_Store -exec rm -f {} +
 cp INSTALL.txt "$STAGE/ZIPSTOCK-README.txt"
 cp LICENSE "$STAGE/ZIPSTOCK-LICENSE.txt"
+cp LICENSES/GPL-2.0-or-later.txt "$STAGE/ZIPSTOCK-GPL-2.0.txt"
 
 # Copies for older Rockbox builds:
 # - tagnavi_user.config without %hide_special, which builds before

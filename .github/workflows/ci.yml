@@ -14,6 +14,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request cancels the run it replaces; any
+# other run (a push to main, a release's checks) has a group of its own.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # Security lint of the workflows and dependabot.yml (zizmor): token
   # permissions, credential persistence, injection, unpinned actions.
@@ -52,6 +58,12 @@ jobs:
           # (2026-12-23). Bump it after testing against a newer one.
           - name: newest tested (3911cef8da)
             sha: 3911cef8daaaa892918a0b77cdd4fff21671dba4
+          # Rockbox 4.0, the release the FOR-OLDER-ROCKBOX copies are for.
+          # Its checkwps refuses a .cfg, so it checks the skins and the
+          # older keyremap.kmf's numbers only.
+          - name: "4.0"
+            sha: e094c599fa60236527f9e272e0b8309d7696e399
+            older: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -80,24 +92,53 @@ jobs:
           "$RUNNER_TEMP/rockbox/tools/configure" --target=sansaclipzip --type=C
           make -j"$(nproc)"
 
-      # checkwps parses each skin and loads its fonts and bitmaps, so it runs
-      # from the folder holding .rockbox. It checks every file it is given
-      # and fails if any fails; it only warns about a setting in the theme
+      # checkwps parses each skin, loads its fonts (not 4.0's) and checks
+      # that each bitmap exists, so it runs from the folder holding .rockbox.
+      # It checks every file it is given and fails if any fails; it only warns about a setting in the theme
       # file it doesn't know, so a warning fails the step too.
       - name: Check the skins and the theme file
         working-directory: theme
+        env:
+          CFG: ${{ !matrix.older && '.rockbox/themes/zipstock.cfg' || '' }}
         run: |
           set -o pipefail
+          # shellcheck disable=SC2086 # CFG is one path or nothing
           "$RUNNER_TEMP/cw/checkwps.sansaclipzip" \
             .rockbox/wps/zipstock.sbs .rockbox/wps/zipstock.wps \
-            .rockbox/wps/zipstock.fms .rockbox/themes/zipstock.cfg | tee "$RUNNER_TEMP/checkwps.txt"
+            .rockbox/wps/zipstock.fms $CFG | tee "$RUNNER_TEMP/checkwps.txt"
           # It also exits 0 after a font ERROR (bad font, bad version, needs 16-bit).
           if grep -qE "WARNING|ERROR" "$RUNNER_TEMP/checkwps.txt"; then
             echo "::error::checkwps reported a problem (see above)"
             exit 1
           fi
 
+      # zipstock-setup.cfg changes player settings, and the player silently
+      # ignores one it doesn't know. checkwps crashes on the root menu order
+      # line, so that line's names are checked against root_menu.c instead.
+      # cuesheet support is expected to be unknown: newer builds always read
+      # cue sheets, and the line is there for builds before that.
+      - name: Check the setup file
+        if: ${{ !matrix.older }}
+        working-directory: theme
+        run: |
+          set -o pipefail
+          grep -v '^root menu order:' .rockbox/zipstock-setup.cfg > .rockbox/ci-setup-check.cfg
+          "$RUNNER_TEMP/cw/checkwps.sansaclipzip" .rockbox/ci-setup-check.cfg | tee "$RUNNER_TEMP/setup.txt"
+          rm .rockbox/ci-setup-check.cfg
+          if grep -vqF "Invalid setting: cuesheet support = " < <(grep -E "WARNING|ERROR" "$RUNNER_TEMP/setup.txt"); then
+            echo "::error::checkwps reported a problem with zipstock-setup.cfg (see above)"
+            exit 1
+          fi
+          order=$(sed -n 's/^root menu order:[[:space:]]*//p' .rockbox/zipstock-setup.cfg)
+          test -n "$order"
+          for item in ${order//,/ }; do
+            grep -qF "{ \"$item\"," "$RUNNER_TEMP/rockbox/apps/root_menu.c" \
+              || { echo "::error::root menu order names '$item', which this Rockbox doesn't have"; exit 1; }
+          done
+
       - name: keyremap.py's numbers are this source's
+        env:
+          TARGET_NAME: ${{ matrix.older && 'TARGET_ID_4_0' || 'TARGET_ID' }}
         run: |
           set -o pipefail
           cd "$RUNNER_TEMP/cw"
@@ -106,7 +147,7 @@ jobs:
           ./constants | tee constants.txt
           cd "$GITHUB_WORKSPACE"
           python3 - "$RUNNER_TEMP/cw/constants.txt" <<'PY'
-          import importlib.util, sys
+          import importlib.util, os, sys
           spec = importlib.util.spec_from_file_location("keyremap", "tools/keyremap.py")
           k = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(k)
@@ -119,8 +160,9 @@ jobs:
           if bad:
               print(f"::error::constants printed {sorted(got)}, expected {sorted(names)}")
           for name in names & set(got):
-              if getattr(k, name) != int(got[name]):
-                  print(f"::error::tools/keyremap.py has {name} = {getattr(k, name)}, Rockbox has {got[name]}")
+              ours = os.environ["TARGET_NAME"] if name == "TARGET_ID" else name
+              if getattr(k, ours) != int(got[name]):
+                  print(f"::error::tools/keyremap.py has {ours} = {getattr(k, ours)}, Rockbox has {got[name]}")
                   bad = True
           sys.exit(bad)
           PY
@@ -176,6 +218,7 @@ jobs:
           cat "$RUNNER_TEMP/got"
           for f in ZIPSTOCK-README.txt \
                    ZIPSTOCK-LICENSE.txt \
+                   ZIPSTOCK-GPL-2.0.txt \
                    .rockbox/themes/zipstock.cfg \
                    .rockbox/zipstock-setup.cfg \
                    .rockbox/tagnavi_user.config \

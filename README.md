@@ -140,6 +140,7 @@ To install it, unzip that day's Rockbox package onto the player's internal drive
 | `tools/images.py` | Draws the bitmaps. |
 | `tools/keyremap.py` | Writes `keyremap.kmf`. |
 | `tools/sim.sh` | Drives a Rockbox simulator under Xvfb, for screenshots. |
+| `LICENSE`, `LICENSES/` | The MIT licence, and the GPL text for the lines taken from Rockbox. |
 | `build.sh` | Builds `zipstock-theme.zip`, the same bytes from the same commit. |
 
 ### Rebuilding the assets
@@ -148,7 +149,7 @@ To install it, unzip that day's Rockbox package onto the player's internal drive
 python3 -m venv .venv && . .venv/bin/activate
 pip install --require-hashes -r .github/ci-tools/ci.txt
 python3 tools/images.py theme/.rockbox/wps/zipstock
-python3 tools/ttf2fnt.py Nunito[wght].ttf theme/.rockbox/fonts
+python3 tools/ttf2fnt.py Nunito[wght].ttf theme/.rockbox/fonts  # fails with the pinned Pillow; see below
 python3 tools/keyremap.py theme/.rockbox/keyremap.kmf
 ./build.sh
 ```
@@ -165,6 +166,21 @@ python3 ../.github/ci-tools/skin-extra-checks.py .rockbox/wps/zipstock.{sbs,wps,
 
 `Nunito[wght].ttf` is the variable font from [Google Fonts](https://fonts.google.com/specimen/Nunito). The action numbers and target number in `tools/keyremap.py` must match the Rockbox build the file is meant for. They are documented in the script; `--rockbox-4.0` writes the older-build copy. `build.sh` writes both older-build copies into the zip's `FOR-OLDER-ROCKBOX` folder.
 
+### Why the fonts have their own converter
+
+Rockbox ships a converter, `tools/convttf.c`, and `tools/ttf2fnt.py` writes the same anti-aliased `.fnt` format. `convttf` can match the fonts' line heights and ascents (16/12, 11/9 and 17/14 px) with its options, for example `-X 72 -p 12 -Ta 1 -Td 1` for the list font. What it can't match:
+
+- **Letter widths.** `convttf` sets each letter's width from its drawn bitmap. `ttf2fnt.py` uses the letter's advance, rounded down unless nearly whole, because Rockbox has no kerning and rounding up leaves gaps after wide letters such as m. On the 16-px font, 29 of the 94 printable ASCII characters come out a different width with `convttf`, most of them wider (e, c, r, v, x and y by 1 px, t and T by 2). That moves where lines are cut off and where scrolling starts: "Children of Time" grows from 89 to 95 px, so it no longer fits the playing screen's 90-pixel chapter-title line or, after its leading space, a 92-pixel list row.
+- **Weights.** `convttf` has no option for a variable font's weight. It would need Nunito's static Bold and ExtraBold, or an undocumented trick (a named instance passed as `-t <n×65536>` with `-o`).
+
+Switching would change how every line of text looks, so the theme keeps `ttf2fnt.py`.
+
+`ttf2fnt.py` has known limits:
+
+- Its output depends on the Pillow version and its text-layout library, so the committed `.fnt` files are the reference, and CI doesn't rebuild them. With the Pillow pinned in `ci.txt` (13.0.0, with its bundled layout library), it fails at U+0085, a control character, with `raqm_layout() failed`, so the `ttf2fnt.py` line in [Rebuilding the assets](#rebuilding-the-assets) doesn't run as it stands.
+- Nunito has no glyphs for the control characters U+0080 to U+009F, so those codes draw the font's empty-box glyph. Codes outside the list in the script draw `?`.
+- The `Nunito[wght].ttf` it was run on isn't pinned by hash in the repository.
+
 ### Notes on Rockbox's database menus
 
 These behaviours were found while testing `tagnavi_user.config` in the simulator:
@@ -179,8 +195,11 @@ These behaviours were found while testing `tagnavi_user.config` in the simulator
 
 CI runs on pull requests and on pushes to `main`. For two Rockbox sources, the recommended build and the newest one tested (both pinned by commit in `.github/workflows/ci.yml`), it builds Rockbox's own `checkwps` and checks:
 
-- the skins, with their fonts and bitmaps, and the theme file;
+- the skins and the theme file, loading their fonts and checking that each bitmap they name exists (the bitmaps' contents are checked below);
+- every setting name in `zipstock-setup.cfg` (except `cuesheet support`, which newer builds dropped), the values of its on/off and choice settings, and the main menu items it names;
 - the action, context, button and target numbers in `tools/keyremap.py`, against that source's headers.
+
+For Rockbox 4.0 it checks the skins and that each bitmap they name exists (4.0's `checkwps` loads no fonts and doesn't read `.cfg` files), and the older `keyremap.kmf`'s numbers. Neither `tagnavi_user.config` is checked: Rockbox reads database menus only on the player or in the simulator.
 
 It also checks:
 
@@ -189,7 +208,7 @@ It also checks:
 - `keyremap.kmf`, byte for byte, against what `tools/keyremap.py` writes;
 - that the zip holds every file the install notes name.
 
-The fonts aren't rebuilt in CI: `tools/ttf2fnt.py`'s output depends on the Pillow version and its text layout library, so the committed `.fnt` files are the reference.
+The fonts aren't rebuilt in CI: see [Why the fonts have their own converter](#why-the-fonts-have-their-own-converter).
 
 CI doesn't run the simulator. The screenshots are taken by hand with `tools/sim.sh`.
 
@@ -205,6 +224,6 @@ The release workflow runs the same checks and refuses a commit that isn't on `ma
 
 ZipStock is under the [MIT License](LICENSE): the theme files, menus, bitmaps, screenshots and tools.
 
-Some music lines in `tagnavi_user.config` come from Rockbox's own `tagnavi.config`, so those menus match Rockbox's: the formats `fmt_title` (adapted), `fmt_mostplayed` and `fmt_lastplayed`, and the Search, Recently Added, Most Played and Recently Played lines. They stay under Rockbox's licence, the [GPL v2 or later](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
+Some music lines in `tagnavi_user.config` come from Rockbox's own `tagnavi.config`, so those menus match Rockbox's: the formats `fmt_title` (adapted), `fmt_mostplayed` and `fmt_lastplayed`, and the Search, Recently Added, Most Played and Recently Played lines. They stay under Rockbox's licence, the GPL v2 or later: its text is in [`LICENSES/GPL-2.0-or-later.txt`](LICENSES/GPL-2.0-or-later.txt), copied from Rockbox's `docs/COPYING`, and in the zip as `ZIPSTOCK-GPL-2.0.txt`.
 
 The fonts are [Nunito](https://github.com/googlefonts/nunito), © 2014 The Nunito Project Authors, under the SIL Open Font License 1.1 (`theme/.rockbox/fonts/Nunito-OFL.txt`).
