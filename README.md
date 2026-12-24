@@ -62,9 +62,9 @@ Rockbox shows covers embedded in the file as JPEG, or a `cover.jpg` or `folder.j
 
 ### Chapters
 
-`zipstock-setup` turns on cue sheet support, which is how Rockbox handles chapters. Next and Previous then skip between chapters, and holding Select on Now Playing offers Browse Cuesheet, a list of them. For a book with no series, the line under its title shows which chapter is playing, such as "3 of 12".
+Rockbox handles chapters through its cue sheet support. Builds dated 261209 or later always have it on; in older builds, `zipstock-setup` turns it on. Next and Previous then skip between chapters, and holding Select on Now Playing offers Browse Cuesheet, a list of them. For a book with no series, the line under its title shows the chapter, such as "3 of 12" (or the part number, for a book split into several files without chapters).
 
-- **Builds dated 261029 or later** read the chapters stored inside `.m4b` and `.mp3` files, as most audiobooks have. A build dated 261028 may or may not. Up to 99 chapters show; in a book with more, the 99th runs to the end.
+- **Builds dated 261104 or later** read the chapters stored inside `.m4b` and `.mp3` files, which most audiobooks have. A build dated 261103 may or may not do so. Up to 99 chapters show; in a book with more, the 99th chapter lasts to the end of the book.
 - **Older builds and Rockbox 4.0** read only a cue sheet with the same name beside the book (`Book.cue` beside `Book.m4b`).
 
 When a file has chapters inside it, Rockbox uses those and ignores a cue sheet beside it.

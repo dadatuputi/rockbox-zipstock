@@ -43,8 +43,9 @@
 #
 # Beside the cover: author, book, then the series (grouping tag), or else
 # the chapter as "3 of 12" when the book has chapters, or else the part
-# number when the file has one. With chapters, %in is "3/12": the "/" can
-# only be second or third, as Rockbox keeps at most 99 chapters.
+# number when the file has one. With chapters, %in is "3/12", and the "/"
+# can only be second or third, as Rockbox keeps at most 99 chapters. A part
+# number tagged "3/12" reads "3 of 12" too.
 %V(49,16,45,40,2)
 %Vf(ffffff)
 %s%?ia<%ia|%?iA<%iA|%?d(2)<%d(2)>>>
