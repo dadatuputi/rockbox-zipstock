@@ -160,6 +160,13 @@ jobs:
       - name: Build the zip
         run: ./build.sh
 
+      # The same commit must give the same zip, whatever the umask or time zone.
+      - name: The zip is reproducible
+        run: |
+          sha256sum zipstock-theme.zip | tee "$RUNNER_TEMP/first"
+          (umask 077 && TZ=Pacific/Kiritimati ./build.sh)
+          sha256sum -c "$RUNNER_TEMP/first"
+
       - name: The zip has everything the install notes name
         run: |
           unzip -Z1 zipstock-theme.zip | sort > "$RUNNER_TEMP/got"
