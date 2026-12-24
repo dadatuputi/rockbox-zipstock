@@ -1,8 +1,9 @@
 name: CI
 
-# Checks the theme the way the README rebuilds it, without a player:
-# the skins against Rockbox's own tag table, the back-button remap against
-# the script that writes it, and the zip a release would ship.
+# Checks the theme without a player: the skins with Rockbox's own checkwps,
+# built from the Rockbox source the theme is tested against; the numbers in
+# the back-button remap against that source's headers; the bitmaps and the
+# remap against the scripts that write them; and the zip a release would ship.
 
 on:
   push:
@@ -13,36 +14,143 @@ on:
 permissions:
   contents: read
 
-env:
-  # The Rockbox source the theme was built and tested against in the
-  # simulator (2026-12-23). Bump it after testing against a newer one.
-  ROCKBOX_SHA: 3911cef8daaaa892918a0b77cdd4fff21671dba4
-
 jobs:
-  check:
-    runs-on: ubuntu-latest
+  # Security lint of the workflows and dependabot.yml (zizmor): token
+  # permissions, credential persistence, injection, unpinned actions.
+  # Settings in .github/zizmor.yml; version and hashes in .github/ci-tools/.
+  workflow-lint:
+    name: workflow lint (zizmor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r .github/ci-tools/zizmor.txt
+      - name: zizmor
+        env:
+          # Online audits (known-vulnerable or impostor action commits)
+          # read public repositories with this run's read-only token.
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor --format=github .
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+  rockbox:
+    name: Rockbox ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The build the README recommends: the daily of 2026-12-16.
+          - name: recommended (cdc6f4ce43)
+            sha: cdc6f4ce43305997cf43c47fc2be6580bf7ba551
+          # The newest source the theme was tested on in the simulator
+          # (2026-12-23). Bump it after testing against a newer one.
+          - name: newest tested (3911cef8da)
+            sha: 3911cef8daaaa892918a0b77cdd4fff21671dba4
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # Fetched by commit: git checks every object against the commit's
+      # hash, so what is built is exactly that source.
+      - name: Fetch Rockbox ${{ matrix.sha }}
+        env:
+          SHA: ${{ matrix.sha }}
+        run: |
+          git init -q "$RUNNER_TEMP/rockbox"
+          cd "$RUNNER_TEMP/rockbox"
+          git fetch -q --depth 1 https://github.com/Rockbox/rockbox.git "$SHA"
+          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SHA"
+
+      # configure asks for sdl2-config even for checkwps, which doesn't
+      # link SDL; the runner image doesn't have it.
+      - name: Install SDL2 headers
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libsdl2-dev
+
+      - name: Build checkwps for the Clip Zip
+        run: |
+          mkdir "$RUNNER_TEMP/cw" && cd "$RUNNER_TEMP/cw"
+          "$RUNNER_TEMP/rockbox/tools/configure" --target=sansaclipzip --type=C
+          make -j"$(nproc)"
+
+      # checkwps parses each skin and loads its fonts and bitmaps, so it runs
+      # from the folder holding .rockbox. It checks every file it is given
+      # and fails if any fails; it only warns about a setting in the theme
+      # file it doesn't know, so a warning fails the step too.
+      - name: Check the skins and the theme file
+        working-directory: theme
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/cw/checkwps.sansaclipzip" \
+            .rockbox/wps/zipstock.sbs .rockbox/wps/zipstock.wps \
+            .rockbox/wps/zipstock.fms .rockbox/themes/zipstock.cfg | tee "$RUNNER_TEMP/checkwps.txt"
+          if grep -q "WARNING" "$RUNNER_TEMP/checkwps.txt"; then
+            echo "::error::checkwps warned about the theme file"
+            exit 1
+          fi
+
+      - name: keyremap.py's numbers are this source's
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP/cw"
+          CC_FLAGS=$(make -s --no-print-directory --eval 'flags: ; @echo $(CC) $(CFLAGS)' flags)
+          $CC_FLAGS -o constants "$GITHUB_WORKSPACE/.github/ci-tools/keyremap-constants.c"
+          ./constants | tee constants.txt
+          cd "$GITHUB_WORKSPACE"
+          python3 - "$RUNNER_TEMP/cw/constants.txt" <<'PY'
+          import importlib.util, sys
+          spec = importlib.util.spec_from_file_location("keyremap", "tools/keyremap.py")
+          k = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(k)
+          names = {"ACTION_STD_CANCEL", "ACTION_STD_MENU", "LAST_ACTION_PLACEHOLDER",
+                   "CONTEXT_STD", "CONTEXT_TREE", "CONTEXT_MAINMENU", "CONTEXT_LIST",
+                   "CONTEXT_REMAPPED", "KEYREMAP_VERSION", "BUTTON_HOME", "BUTTON_REL",
+                   "BUTTON_REPEAT", "TARGET_ID"}
+          got = dict((s.strip() for s in line.split("=")) for line in open(sys.argv[1]))
+          bad = set(got) != names
+          if bad:
+              print(f"::error::constants printed {sorted(got)}, expected {sorted(names)}")
+          for name in names & set(got):
+              if getattr(k, name) != int(got[name]):
+                  print(f"::error::tools/keyremap.py has {name} = {getattr(k, name)}, Rockbox has {got[name]}")
+                  bad = True
+          sys.exit(bad)
+          PY
+
+  theme:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # The runner's own Python refuses pip installs (PEP 668).
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
 
-      # checkskin.py opens the bitmaps to check their sizes against the skins.
-      - run: pip install pillow
+      # images.py draws the bitmaps with Pillow. Version and hashes pinned in
+      # .github/ci-tools/ci.txt (pip-compile --generate-hashes from ci.in);
+      # Dependabot keeps it current.
+      - run: pip install --require-hashes -r .github/ci-tools/ci.txt
 
-      - name: Fetch Rockbox's skin tag table
+      - name: The skin checks checkwps doesn't make
+        working-directory: theme
         run: |
-          mkdir -p rockbox/lib/skin_parser
-          curl -fsSL -o rockbox/lib/skin_parser/tag_table.c \
-            "https://raw.githubusercontent.com/Rockbox/rockbox/$ROCKBOX_SHA/lib/skin_parser/tag_table.c"
+          python3 ../.github/ci-tools/skin-extra-checks.py \
+            .rockbox/wps/zipstock.sbs .rockbox/wps/zipstock.wps .rockbox/wps/zipstock.fms
 
-      - name: Check the skins
+      - name: The bitmaps are what tools/images.py draws
         run: |
-          python3 tools/checkskin.py rockbox theme \
-            theme/.rockbox/wps/zipstock.sbs \
-            theme/.rockbox/wps/zipstock.wps \
-            theme/.rockbox/wps/zipstock.fms
+          mkdir "$RUNNER_TEMP/img"
+          python3 tools/images.py "$RUNNER_TEMP/img"
+          diff -r "$RUNNER_TEMP/img" theme/.rockbox/wps/zipstock
 
       - name: keyremap.kmf is what tools/keyremap.py writes
         run: |
@@ -51,6 +159,13 @@ jobs:
 
       - name: Build the zip
         run: ./build.sh
+
+      # The same commit must give the same zip, whatever the umask or time zone.
+      - name: The zip is reproducible
+        run: |
+          sha256sum zipstock-theme.zip | tee "$RUNNER_TEMP/first"
+          (umask 077 && TZ=Pacific/Kiritimati ./build.sh)
+          sha256sum -c "$RUNNER_TEMP/first"
 
       - name: The zip has everything the install notes name
         run: |
@@ -71,7 +186,7 @@ jobs:
             grep -qxF "$f" "$RUNNER_TEMP/got" || { echo "missing from the zip: $f"; exit 1; }
           done
 
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: zipstock-theme
           path: zipstock-theme.zip

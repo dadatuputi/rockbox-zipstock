@@ -4,12 +4,14 @@
 #
 # The zip is reproducible: the same commit gives the same bytes. Files go in
 # sorted, with no directory entries or extra attributes, each dated
-# SOURCE_DATE_EPOCH (by default the last commit's time) in UTC.
+# SOURCE_DATE_EPOCH in UTC: by default the last commit's time, or, outside
+# a git checkout, the current time (set SOURCE_DATE_EPOCH to reproduce one).
 set -e
 cd "$(dirname "$0")"
 : "${SOURCE_DATE_EPOCH:=$(git log -1 --format=%ct 2>/dev/null || date +%s)}"
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
+trap 'exit 1' HUP INT TERM
 rm -f zipstock-theme.zip
 
 cp -R theme/.rockbox "$STAGE/.rockbox"
@@ -39,8 +41,8 @@ fi
 
 OUT="$PWD/zipstock-theme.zip"
 cd "$STAGE"
-# Same date and mode on every file, whatever the clone or umask (python3,
-# as BSD and GNU touch differ).
+# Same date and mode on every file, whatever the clone or umask (python3:
+# BSD and GNU date differ on turning an epoch into a date).
 find . -type f -exec chmod 644 {} +
 python3 -c 'import os, sys
 t = int(sys.argv[1])
