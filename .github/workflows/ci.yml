@@ -218,6 +218,7 @@ jobs:
           cat "$RUNNER_TEMP/got"
           for f in ZIPSTOCK-README.txt \
                    ZIPSTOCK-LICENSE.txt \
+                   ZIPSTOCK-GPL-2.0.txt \
                    .rockbox/themes/zipstock.cfg \
                    .rockbox/zipstock-setup.cfg \
                    .rockbox/tagnavi_user.config \

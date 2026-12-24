@@ -130,6 +130,7 @@ To install it, unzip that day's Rockbox package onto the player's internal drive
 | `tools/images.py` | Draws the bitmaps. |
 | `tools/keyremap.py` | Writes `keyremap.kmf`. |
 | `tools/sim.sh` | Drives a Rockbox simulator under Xvfb, for screenshots. |
+| `LICENSE`, `LICENSES/` | The MIT licence, and the GPL text for the lines taken from Rockbox. |
 | `build.sh` | Builds `zipstock-theme.zip`, the same bytes from the same commit. |
 
 ### Rebuilding the assets
@@ -213,6 +214,6 @@ The release workflow runs the same checks and refuses a commit that isn't on `ma
 
 ZipStock is under the [MIT License](LICENSE): the theme files, menus, bitmaps, screenshots and tools.
 
-Some music lines in `tagnavi_user.config` come from Rockbox's own `tagnavi.config`, so those menus match Rockbox's: the formats `fmt_title` (adapted), `fmt_mostplayed` and `fmt_lastplayed`, and the Search, Recently Added, Most Played and Recently Played lines. They stay under Rockbox's licence, the [GPL v2 or later](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
+Some music lines in `tagnavi_user.config` come from Rockbox's own `tagnavi.config`, so those menus match Rockbox's: the formats `fmt_title` (adapted), `fmt_mostplayed` and `fmt_lastplayed`, and the Search, Recently Added, Most Played and Recently Played lines. They stay under Rockbox's licence, the GPL v2 or later: its text is in [`LICENSES/GPL-2.0-or-later.txt`](LICENSES/GPL-2.0-or-later.txt), copied from Rockbox's `docs/COPYING`, and in the zip as `ZIPSTOCK-GPL-2.0.txt`.
 
 The fonts are [Nunito](https://github.com/googlefonts/nunito), © 2014 The Nunito Project Authors, under the SIL Open Font License 1.1 (`theme/.rockbox/fonts/Nunito-OFL.txt`).
