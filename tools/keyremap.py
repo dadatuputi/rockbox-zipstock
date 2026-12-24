@@ -35,7 +35,6 @@ checked, since both sources are newer than 4.0.
     python3 tools/keyremap.py [--rockbox-4.0] [OUT]
 """
 import struct
-import sys
 
 # apps/action.h, as built for the Clip Zip
 ACTION_STD_CANCEL = 11
@@ -74,10 +73,12 @@ def build(target_id=TARGET_ID):
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    old = "--rockbox-4.0" in args
-    args = [a for a in args if a != "--rockbox-4.0"]
-    out = args[0] if args else "theme/.rockbox/keyremap.kmf"
-    with open(out, "wb") as f:
-        f.write(build(TARGET_ID_4_0 if old else TARGET_ID))
-    print(out)
+    import argparse
+    ap = argparse.ArgumentParser(description="Write ZipStock's keyremap.kmf.")
+    ap.add_argument("out", nargs="?", default="theme/.rockbox/keyremap.kmf")
+    ap.add_argument("--rockbox-4.0", dest="old", action="store_true",
+                    help="for Rockbox 4.0 and builds before 2026-10-28")
+    a = ap.parse_args()
+    with open(a.out, "wb") as f:
+        f.write(build(TARGET_ID_4_0 if a.old else TARGET_ID))
+    print(a.out)
