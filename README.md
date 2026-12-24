@@ -26,14 +26,15 @@ It was tested in the simulator against Rockbox development source of 2026-10-25 
 ## Install
 
 1. **Get the files.** Download `zipstock-theme-<version>.zip` from [Releases](../../releases) and unzip it.
-2. **Copy the theme.** Connect the player and copy the `.rockbox` folder from the zip onto the player's internal drive, not the microSD card. Merge it with the `.rockbox` folder that is already there. None of Rockbox's own files are replaced.
-   - macOS and Linux hide folders whose names start with a dot. To show them, press Cmd+Shift+. (period) in Finder, or Ctrl+H in most Linux file managers. Windows shows them as they are.
+2. **Copy the theme.** Connect the player. Before you copy:
    - If you made your own `/.rockbox/tagnavi_user.config` or `/.rockbox/keyremap.kmf`, move them somewhere else first: the theme's files take their place.
-   - **On a Mac, never choose Replace.** Replace deletes the player's whole `.rockbox` folder, Rockbox's own files with it, and the player then stops at its boot screen until Rockbox is copied back over USB. Copy in Terminal instead: `ditto` merges the folders and replaces files of the same name. Use your unzipped folder and your player's name as it shows in Finder:
+   - **On a Mac, never choose Replace.** Replace deletes the player's whole `.rockbox` folder: Rockbox itself, your settings, database and bookmarks. The player then stops at its boot screen until Rockbox is copied back over USB. Copy in Terminal instead: `ditto` merges the folders and always replaces files of the same name. Use your unzipped folder and your player's name as it shows in Finder:
      ```sh
      ditto --norsrc ~/Downloads/zipstock-theme-<version>/.rockbox "/Volumes/<player>/.rockbox"
      ```
-     Finder can merge too, if you hold Option while dragging and choose Merge, but it offers Merge only when the folders' top-level contents differ, so a second copy (an update, say) gets only Stop and Replace. Then click Stop and use `ditto`.
+     Finder can merge too, if you hold Option while dragging and choose Merge, but it keeps whichever copy of a file is newer, and it offers Merge only when the folders' top-level contents differ (copying the same zip again gets only Stop and Replace). If you see no Merge, click Stop and use `ditto`.
+
+   Then copy the `.rockbox` folder from the zip onto the player's internal drive, not the microSD card, merging it with the `.rockbox` folder that is already there. None of Rockbox's own files are replaced. macOS and Linux hide folders whose names start with a dot. To show them, press Cmd+Shift+. (period) in Finder, or Ctrl+H in most Linux file managers. Windows shows them as they are.
 3. **Save your settings.** Eject the player. So that you can go back to your own settings later, go to Settings > Manage Settings > Save .cfg File and give the file a name. Do this before picking the theme, because the file also saves which theme is in use.
 4. **Pick the theme.** Go to Settings > Theme Settings > Browse Theme Files > `zipstock`.
 5. **Load the settings.** Go to Settings > Manage Settings > Browse .cfg Files > `zipstock-setup`. This sets the main menu order, autoresume, bookmarks and smoother scrolling. The main menu pictures come from Rockbox's icons, so leave Settings > Theme Settings > Show Icons on.
