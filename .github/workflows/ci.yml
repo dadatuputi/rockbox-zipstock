@@ -91,7 +91,7 @@ jobs:
           "$RUNNER_TEMP/cw/checkwps.sansaclipzip" \
             .rockbox/wps/zipstock.sbs .rockbox/wps/zipstock.wps \
             .rockbox/wps/zipstock.fms .rockbox/themes/zipstock.cfg | tee "$RUNNER_TEMP/checkwps.txt"
-          # It also only prints "ERROR: Bad font" for a corrupt .fnt.
+          # It also only prints an ERROR line (a bad font, say) and exits 0.
           if grep -qE "WARNING|ERROR" "$RUNNER_TEMP/checkwps.txt"; then
             echo "::error::checkwps reported a problem (see above)"
             exit 1
