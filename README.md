@@ -184,8 +184,11 @@ These behaviours were found while testing `tagnavi_user.config` in the simulator
 
 CI runs on pull requests and on pushes to `main`. For two Rockbox sources, the recommended build and the newest one tested (both pinned by commit in `.github/workflows/ci.yml`), it builds Rockbox's own `checkwps` and checks:
 
-- the skins, with their fonts and bitmaps, and the theme file;
+- the skins and the theme file, loading their fonts and checking that each bitmap they name exists (the bitmaps' contents are checked below);
+- every setting name in `zipstock-setup.cfg` (except `cuesheet support`, which newer builds dropped), the values of its on/off and choice settings, and the main menu items it names;
 - the action, context, button and target numbers in `tools/keyremap.py`, against that source's headers.
+
+For Rockbox 4.0 it checks the skins and that each bitmap they name exists (4.0's `checkwps` loads no fonts and doesn't read `.cfg` files), and the older `keyremap.kmf`'s numbers. Neither `tagnavi_user.config` is checked: Rockbox reads database menus only on the player or in the simulator.
 
 It also checks:
 

@@ -102,9 +102,15 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          PRIVATE: ${{ github.event.repository.private }}
         run: |
           FLAGS=""
           case "$TAG" in *-*) FLAGS="--prerelease" ;; esac
+          VERIFY=""
+          if [ "$PRIVATE" != "true" ]; then
+            BT='`'  # a literal backquote for the Markdown
+            VERIFY="And that GitHub built it from this repository: ${BT}gh attestation verify zipstock-theme-${TAG}.zip -R ${GITHUB_REPOSITORY}${BT}."
+          fi
           cat > notes.md <<NOTES
           Download **zipstock-theme-${TAG}.zip**, unzip it, and follow
           ZIPSTOCK-README.txt inside: copy the \`.rockbox\` folder onto the Clip Zip,
@@ -114,7 +120,7 @@ jobs:
           build" and "Known problems" sections say which builds it suits and which
           to install.
 
-          To check the download: \`sha256sum -c SHA256SUMS\`.
+          To check the download: \`sha256sum -c SHA256SUMS\`. ${VERIFY}
           NOTES
           # --target is used only when the tag does not exist yet: a run
           # from the Actions tab creates it at the commit it built.
