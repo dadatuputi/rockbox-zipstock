@@ -36,7 +36,11 @@ for path in sys.argv[1:]:
     for n, line in enumerate(code, 1):
         for label, name, count in re.findall(r"%xl\((\w+),([^,()]+),[^,()]+,[^,()]+(?:,(\d+))?\)", line):
             counts[label] = int(count or 1)
-            height = Image.open(os.path.join(images, name)).height
+            try:
+                height = Image.open(os.path.join(images, name)).height
+            except OSError as e:
+                fail(path, n, f"can't read {name}: {e}")
+                continue
             if height % counts[label]:
                 fail(path, n, f"{name} is {height} px tall, not a multiple of {counts[label]}")
         viewports.update(re.findall(r"%V[li]\((\w+),", line))

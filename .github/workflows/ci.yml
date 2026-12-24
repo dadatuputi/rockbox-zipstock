@@ -40,6 +40,7 @@ jobs:
   rockbox:
     name: Rockbox ${{ matrix.name }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -90,8 +91,9 @@ jobs:
           "$RUNNER_TEMP/cw/checkwps.sansaclipzip" \
             .rockbox/wps/zipstock.sbs .rockbox/wps/zipstock.wps \
             .rockbox/wps/zipstock.fms .rockbox/themes/zipstock.cfg | tee "$RUNNER_TEMP/checkwps.txt"
-          if grep -q "WARNING" "$RUNNER_TEMP/checkwps.txt"; then
-            echo "::error::checkwps warned about the theme file"
+          # It also only prints "ERROR: Bad font" for a corrupt .fnt.
+          if grep -qE "WARNING|ERROR" "$RUNNER_TEMP/checkwps.txt"; then
+            echo "::error::checkwps reported a problem (see above)"
             exit 1
           fi
 
@@ -125,6 +127,7 @@ jobs:
 
   theme:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
