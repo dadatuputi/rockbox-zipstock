@@ -15,6 +15,28 @@ permissions:
   contents: read
 
 jobs:
+  # Security lint of the workflows and dependabot.yml (zizmor): token
+  # permissions, credential persistence, injection, unpinned actions.
+  # Settings in .github/zizmor.yml; version and hashes in .github/ci-tools/.
+  workflow-lint:
+    name: workflow lint (zizmor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r .github/ci-tools/zizmor.txt
+      - name: zizmor
+        env:
+          # Online audits (known-vulnerable or impostor action commits)
+          # read public repositories with this run's read-only token.
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor --format=github .
+
   rockbox:
     name: Rockbox ${{ matrix.name }}
     runs-on: ubuntu-24.04
@@ -30,7 +52,7 @@ jobs:
           - name: newest tested (3911cef8da)
             sha: 3911cef8daaaa892918a0b77cdd4fff21671dba4
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
 
@@ -46,24 +68,36 @@ jobs:
           git checkout -q FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$SHA"
 
+      # configure asks for sdl2-config even for checkwps, which doesn't
+      # link SDL; the runner image doesn't have it.
+      - name: Install SDL2 headers
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libsdl2-dev
+
       - name: Build checkwps for the Clip Zip
         run: |
           mkdir "$RUNNER_TEMP/cw" && cd "$RUNNER_TEMP/cw"
           "$RUNNER_TEMP/rockbox/tools/configure" --target=sansaclipzip --type=C
           make -j"$(nproc)"
 
-      # checkwps loads each skin as the player would, fonts and bitmaps
-      # included, and so has to run from the folder holding .rockbox.
+      # checkwps parses each skin and loads its fonts and bitmaps, so it runs
+      # from the folder holding .rockbox. It checks every file it is given
+      # and fails if any fails; it only warns about a setting in the theme
+      # file it doesn't know, so a warning fails the step too.
       - name: Check the skins and the theme file
         working-directory: theme
         run: |
-          for f in .rockbox/wps/zipstock.sbs .rockbox/wps/zipstock.wps \
-                   .rockbox/wps/zipstock.fms .rockbox/themes/zipstock.cfg; do
-            "$RUNNER_TEMP/cw/checkwps.sansaclipzip" "$f"
-          done
+          set -o pipefail
+          "$RUNNER_TEMP/cw/checkwps.sansaclipzip" \
+            .rockbox/wps/zipstock.sbs .rockbox/wps/zipstock.wps \
+            .rockbox/wps/zipstock.fms .rockbox/themes/zipstock.cfg | tee "$RUNNER_TEMP/checkwps.txt"
+          if grep -q "WARNING" "$RUNNER_TEMP/checkwps.txt"; then
+            echo "::error::checkwps warned about the theme file"
+            exit 1
+          fi
 
       - name: keyremap.py's numbers are this source's
         run: |
+          set -o pipefail
           cd "$RUNNER_TEMP/cw"
           CC_FLAGS=$(make -s --no-print-directory --eval 'flags: ; @echo $(CC) $(CFLAGS)' flags)
           $CC_FLAGS -o constants "$GITHUB_WORKSPACE/.github/ci-tools/keyremap-constants.c"
@@ -74,11 +108,17 @@ jobs:
           spec = importlib.util.spec_from_file_location("keyremap", "tools/keyremap.py")
           k = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(k)
-          bad = False
-          for line in open(sys.argv[1]):
-              name, value = (s.strip() for s in line.split("="))
-              if getattr(k, name) != int(value):
-                  print(f"::error::tools/keyremap.py has {name} = {getattr(k, name)}, Rockbox has {value}")
+          names = {"ACTION_STD_CANCEL", "ACTION_STD_MENU", "LAST_ACTION_PLACEHOLDER",
+                   "CONTEXT_STD", "CONTEXT_TREE", "CONTEXT_MAINMENU", "CONTEXT_LIST",
+                   "CONTEXT_REMAPPED", "KEYREMAP_VERSION", "BUTTON_HOME", "BUTTON_REL",
+                   "BUTTON_REPEAT", "TARGET_ID"}
+          got = dict((s.strip() for s in line.split("=")) for line in open(sys.argv[1]))
+          bad = set(got) != names
+          if bad:
+              print(f"::error::constants printed {sorted(got)}, expected {sorted(names)}")
+          for name in names & set(got):
+              if getattr(k, name) != int(got[name]):
+                  print(f"::error::tools/keyremap.py has {name} = {getattr(k, name)}, Rockbox has {got[name]}")
                   bad = True
           sys.exit(bad)
           PY
@@ -86,12 +126,12 @@ jobs:
   theme:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
 
       # The runner's own Python refuses pip installs (PEP 668).
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
 
@@ -100,8 +140,11 @@ jobs:
       # Dependabot keeps it current.
       - run: pip install --require-hashes -r .github/ci-tools/ci.txt
 
-      - name: Every %xd draws a sub-image its bitmap has
-        run: python3 .github/ci-tools/subimages.py theme/.rockbox/wps/zipstock.sbs theme/.rockbox/wps/zipstock.wps theme/.rockbox/wps/zipstock.fms
+      - name: The skin checks checkwps doesn't make
+        working-directory: theme
+        run: |
+          python3 ../.github/ci-tools/skin-extra-checks.py \
+            .rockbox/wps/zipstock.sbs .rockbox/wps/zipstock.wps .rockbox/wps/zipstock.fms
 
       - name: The bitmaps are what tools/images.py draws
         run: |
@@ -136,7 +179,7 @@ jobs:
             grep -qxF "$f" "$RUNNER_TEMP/got" || { echo "missing from the zip: $f"; exit 1; }
           done
 
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: zipstock-theme
           path: zipstock-theme.zip

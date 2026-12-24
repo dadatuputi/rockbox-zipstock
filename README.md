@@ -135,18 +135,20 @@ To install it, unzip that day's Rockbox package onto the player's internal drive
 ### Rebuilding the assets
 
 ```sh
-pip3 install --require-hashes -r .github/ci-tools/ci.txt
+python3 -m venv .venv && . .venv/bin/activate
+pip install --require-hashes -r .github/ci-tools/ci.txt
 python3 tools/images.py theme/.rockbox/wps/zipstock
 python3 tools/ttf2fnt.py Nunito[wght].ttf theme/.rockbox/fonts
 python3 tools/keyremap.py theme/.rockbox/keyremap.kmf
 ./build.sh
 ```
 
-To check the skins, build Rockbox's own `checkwps` for the Clip Zip from a Rockbox source tree and run it from `theme/`:
+To check the skins, build Rockbox's own `checkwps` for the Clip Zip from a Rockbox source tree (its `configure` wants `sdl2-config`, from the SDL2 development package, though `checkwps` doesn't use SDL) and run it from `theme/`:
 
 ```sh
 mkdir cw && cd cw && <rockbox>/tools/configure --target=sansaclipzip --type=C && make
-cd ../theme && ../cw/checkwps.sansaclipzip .rockbox/wps/zipstock.sbs   # and .wps, .fms, themes/zipstock.cfg
+cd ../theme && ../cw/checkwps.sansaclipzip .rockbox/wps/zipstock.{sbs,wps,fms} .rockbox/themes/zipstock.cfg
+python3 ../.github/ci-tools/skin-extra-checks.py .rockbox/wps/zipstock.{sbs,wps,fms}
 ```
 
 `Nunito[wght].ttf` is the variable font from [Google Fonts](https://fonts.google.com/specimen/Nunito). The action numbers and target number in `tools/keyremap.py` must match the Rockbox build the file is meant for. They are documented in the script; `--rockbox-4.0` writes the older-build copy. `build.sh` writes both older-build copies into the zip's `FOR-OLDER-ROCKBOX` folder.
@@ -165,12 +167,12 @@ These behaviours were found while testing `tagnavi_user.config` in the simulator
 
 CI runs on pull requests and on pushes to `main`. For two Rockbox sources, the recommended build and the newest one tested (both pinned by commit in `.github/workflows/ci.yml`), it builds Rockbox's own `checkwps` and checks:
 
-- the skins and the theme file, loaded as the player would load them;
+- the skins, with their fonts and bitmaps, and the theme file;
 - the action, context, button and target numbers in `tools/keyremap.py`, against that source's headers.
 
 It also checks:
 
-- that every `%xd` draws a sub-image its bitmap has (`checkwps` doesn't);
+- the few skin mistakes `checkwps` passes: a sub-image number past its bitmap's count, a bitmap whose height doesn't divide into its sub-images, and `%Vd` naming no viewport;
 - the bitmaps, byte for byte, against what `tools/images.py` draws;
 - `keyremap.kmf`, byte for byte, against what `tools/keyremap.py` writes;
 - that the zip holds every file the install notes name.
