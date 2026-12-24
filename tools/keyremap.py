@@ -28,9 +28,9 @@ development builds from 2026-10-28 on, and --rockbox-4.0, for Rockbox 4.0
 and development builds before that date.
 
 CI compiles .github/ci-tools/keyremap-constants.c against each Rockbox
-source it tests and fails if a number the default file uses differs from
-that source's. The 4.0 target number is not checked, since both sources
-are newer.
+source it tests and fails if one of the action, context, button, version or
+target numbers differs from that source's. The --rockbox-4.0 file is not
+checked, since both sources are newer than 4.0.
 
     python3 tools/keyremap.py [--rockbox-4.0] [OUT]
 """

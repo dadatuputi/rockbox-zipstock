@@ -5,8 +5,8 @@ name: Release
 # Runs the checks, then publishes zipstock-theme.zip on a GitHub release.
 # A tag with a hyphen (v1.0.0-beta.1) is marked as a prerelease.
 # Only a commit already on main is released: a guard against releasing the
-# wrong commit by mistake. A tag ruleset on v* in the repository settings is
-# what stops anyone who can push from releasing something else. The release carries the zip
+# wrong commit by mistake, not access control (anyone with write access can
+# edit releases directly, or run an edited copy of this file). The release carries the zip
 # and a SHA256SUMS file to check it against.
 
 on:

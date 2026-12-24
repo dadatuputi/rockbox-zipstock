@@ -189,7 +189,7 @@ To release, push a tag, or run **Release** from the Actions tab and give it the 
 git tag v1.0.0 && git push origin v1.0.0
 ```
 
-The release workflow runs the same checks and refuses a commit that isn't on `main`, as a guard against releasing the wrong commit by mistake; to stop anyone with push access from releasing something else, the owner adds a tag ruleset on `v*` in the repository settings. Then it publishes `zipstock-theme-<tag>.zip` with a `SHA256SUMS` file, and signed build provenance once the repository is public. A tag containing a hyphen, such as `v1.1.0-beta.1`, is published as a prerelease.
+The release workflow runs the same checks and refuses a commit that isn't on `main`, as a guard against releasing the wrong commit by mistake. It is not access control: anyone with write access can publish or edit a release directly. A tag ruleset on `v*` narrows who can create release tags; if it restricts tag creation, check that **Run workflow** can still create its tag. Then it publishes `zipstock-theme-<tag>.zip` with a `SHA256SUMS` file, and signed build provenance once the repository is public. A tag containing a hyphen, such as `v1.1.0-beta.1`, is published as a prerelease.
 
 ## Licence
 
