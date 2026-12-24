@@ -5,8 +5,8 @@ per byte with the first pixel in the low nibble, and 15 means background.
 
 Why not convttf itself: its options can match these line heights, but it
 sets each letter's width from its drawn bitmap, not its advance (about a
-third of the letters come out 1 px wider), and it can't pick a weight from
-a variable font. See "Why the fonts have their own converter" in README.md.
+third come out a different width, most of them wider), and it has no
+option for a variable font's weight. See "Why the fonts have their own converter" in README.md.
 """
 import struct, sys
 from PIL import Image, ImageDraw, ImageFont

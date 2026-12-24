@@ -157,14 +157,14 @@ python3 ../.github/ci-tools/skin-extra-checks.py .rockbox/wps/zipstock.{sbs,wps,
 
 Rockbox ships a converter, `tools/convttf.c`, and `tools/ttf2fnt.py` writes the same anti-aliased `.fnt` format. `convttf` can match the fonts' line heights and ascents (16/12, 11/9 and 17/14 px) with its options, for example `-X 72 -p 12 -Ta 1 -Td 1` for the list font. What it can't match:
 
-- **Letter widths.** `convttf` sets each letter's width from its drawn bitmap. `ttf2fnt.py` uses the letter's advance, rounded down unless nearly whole, because Rockbox has no kerning and rounding up leaves gaps after wide letters such as m. On the 16-px font, 29 of the 94 printable ASCII letters come out different with `convttf`, most of them 1 px wider (e, c, r, t, v, x, y, T and others). On a 96-pixel screen, that moves where lines are cut off and where scrolling starts.
-- **Weights.** `convttf` can't pick a weight from a variable font. It would need a separate static Bold and ExtraBold, such as the ones Nunito also publishes.
+- **Letter widths.** `convttf` sets each letter's width from its drawn bitmap. `ttf2fnt.py` uses the letter's advance, rounded down unless nearly whole, because Rockbox has no kerning and rounding up leaves gaps after wide letters such as m. On the 16-px font, 29 of the 94 printable ASCII characters come out a different width with `convttf`, most of them wider (e, c, r, v, x and y by 1 px, t and T by 2). On a 96-pixel screen, that moves where lines are cut off and where scrolling starts: "Project Hail Mary" grows from 91 to 99 px and no longer fits.
+- **Weights.** `convttf` has no option for a variable font's weight. It would need Nunito's static Bold and ExtraBold, or an undocumented trick (a named instance passed as `-t <n×65536>` with `-o`).
 
 Switching would change how every line of text looks, so the theme keeps `ttf2fnt.py`.
 
 `ttf2fnt.py` has known limits:
 
-- Its output depends on the Pillow version and its text-layout library, so the committed `.fnt` files are the reference, and CI doesn't rebuild them. With Pillow 13 and its bundled layout library, it stops at U+0085, a control character.
+- Its output depends on the Pillow version and its text-layout library, so the committed `.fnt` files are the reference, and CI doesn't rebuild them. With the Pillow pinned in `ci.txt` (13.0.0, with its bundled layout library), it fails at U+0085, a control character, with `raqm_layout() failed`, so the `ttf2fnt.py` line in [Rebuilding the assets](#rebuilding-the-assets) doesn't run as it stands.
 - Nunito has no glyphs for the control characters U+0080 to U+009F, so those codes draw the font's empty-box glyph. Codes outside the list in the script draw `?`.
 - The `Nunito[wght].ttf` it was run on isn't pinned by hash in the repository.
 
