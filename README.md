@@ -146,10 +146,12 @@ python3 tools/keyremap.py theme/.rockbox/keyremap.kmf
 To check the skins, build Rockbox's own `checkwps` for the Clip Zip from a Rockbox source tree (its `configure` wants `sdl2-config`, from the SDL2 development package, though `checkwps` doesn't use SDL) and run it from `theme/`:
 
 ```sh
-mkdir cw && cd cw && <rockbox>/tools/configure --target=sansaclipzip --type=C && make
-cd ../theme && ../cw/checkwps.sansaclipzip .rockbox/wps/zipstock.{sbs,wps,fms} .rockbox/themes/zipstock.cfg
+mkdir /tmp/cw && cd /tmp/cw && <rockbox>/tools/configure --target=sansaclipzip --type=C && make
+cd <this repo>/theme && /tmp/cw/checkwps.sansaclipzip .rockbox/wps/zipstock.{sbs,wps,fms} .rockbox/themes/zipstock.cfg
 python3 ../.github/ci-tools/skin-extra-checks.py .rockbox/wps/zipstock.{sbs,wps,fms}
 ```
+
+`checkwps` exits 0 even when it prints a `WARNING` (an unknown setting in the `.cfg`) or a font `ERROR` (such as `ERROR: Bad font`), so read its output; CI fails on either.
 
 `Nunito[wght].ttf` is the variable font from [Google Fonts](https://fonts.google.com/specimen/Nunito). The action numbers and target number in `tools/keyremap.py` must match the Rockbox build the file is meant for. They are documented in the script; `--rockbox-4.0` writes the older-build copy. `build.sh` writes both older-build copies into the zip's `FOR-OLDER-ROCKBOX` folder.
 
@@ -187,7 +189,7 @@ To release, push a tag, or run **Release** from the Actions tab and give it the 
 git tag v1.0.0 && git push origin v1.0.0
 ```
 
-The release workflow runs the same checks and refuses a commit that isn't on `main`. Then it publishes `zipstock-theme-<tag>.zip` with a `SHA256SUMS` file, and signed build provenance once the repository is public. A tag containing a hyphen, such as `v1.1.0-beta.1`, is published as a prerelease.
+The release workflow runs the same checks and refuses a commit that isn't on `main`, as a guard against releasing the wrong commit by mistake. It is not access control: anyone with write access can publish or edit a release directly. A tag ruleset on `v*` narrows who can create release tags; if it restricts tag creation, check that **Run workflow** can still create its tag. Then the workflow publishes `zipstock-theme-<tag>.zip` with a `SHA256SUMS` file, and, while the repository is public, signed build provenance. A tag containing a hyphen, such as `v1.1.0-beta.1`, is published as a prerelease.
 
 ## Licence
 
