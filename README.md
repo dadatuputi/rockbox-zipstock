@@ -26,9 +26,9 @@ It was tested in the simulator against Rockbox development source of 2026-10-25,
 ## Install
 
 1. **Get the files.** Download `zipstock-theme-<version>.zip` from [Releases](../../releases) and unzip it.
-2. **Copy the theme.** Connect the player. If you made your own `/.rockbox/tagnavi_user.config` or `/.rockbox/keyremap.kmf`, move them somewhere else first: the theme's files take their place. Then copy the `.rockbox` folder from the zip onto the player's internal drive, not the microSD card, merging it with the `.rockbox` folder that is already there. None of Rockbox's own files are replaced. How to copy depends on your computer:
+2. **Copy the theme.** Connect the player. If you made your own `/.rockbox/tagnavi_user.config` or `/.rockbox/keyremap.kmf`, move them somewhere else first (on a Mac, press Cmd+Shift+. in Finder to see the hidden `.rockbox` folder): the theme's files take their place. Then copy the `.rockbox` folder from the zip onto the player's internal drive, not the microSD card, merging it with the `.rockbox` folder that is already there. None of Rockbox's own files are replaced. How to copy depends on your computer:
    - **Windows:** drag the `.rockbox` folder onto the player's drive. When Windows asks about files with the same name, choose to replace them.
-   - **Linux:** most file managers hide folders whose names start with a dot; press Ctrl+H to show them. Drag the folder across and choose Merge, then replace files with the same name.
+   - **Linux:** most file managers hide folders whose names start with a dot; press Ctrl+H to show them. Drag the folder across and choose Merge (Write Into in KDE's Dolphin), then replace files with the same name.
    - **Mac: don't drag it in Finder.** Finder's Replace deletes the player's whole `.rockbox` folder: Rockbox itself, your settings, database and bookmarks. The player then stops at its boot screen until Rockbox is copied back over USB. Copy in Terminal instead, with this one command. `ditto` merges the folders and always replaces files of the same name. Use your unzipped folder and your player's name as it shows in Finder:
      ```sh
      ditto --norsrc ~/Downloads/zipstock-theme-<version>/.rockbox "/Volumes/<player>/.rockbox"
@@ -111,7 +111,7 @@ Why they differ:
 
 - **Freezes after a USB session.** Development builds dated before 261105 can freeze for good after the player has been connected to a computer, until a hard reset. Rockbox fixed two causes on 2026-11-04: a playlist lock left held when the playlist file couldn't be opened after USB (commit `9b1f1e9e`), and a database lock left held during a rebuild (commit `11c4f686`).
 - **Database stuck "not ready", from Rockbox change `06df23e8`.** That change (2026-12-16, 18:24 UTC) marks the database as busy when a commit starts, and nothing marks it ready again if the commit has to wait for memory. In builds that also have `2c916242` (dated 261218 or later, and the last few dated 261217), Initialize Now and Update Now stay on "Building database" until the player is turned off. Every build dated 261217 or later has the change, and so do the last few dated 261216. The commit before it keeps the old database usable while an update waits, as Rockbox always did.
-  - With Auto Update on (`zipstock-setup` turns it on), builds dated 261217 to 261224 say "Please reboot to enable" in the library at every start-up, whether or not files changed. From builds dated 261225 (Rockbox change `5f8a7d10`), a start-up where no files changed is fine; after you add or change books, the library says "Please reboot to enable" once, and works again after one more restart. Initialize Now and Update Now still never finish.
+  - With Auto Update on (`zipstock-setup` turns it on), builds dated 261217 to 261223 say "Please reboot to enable" in the library at every start-up, whether or not files changed. In builds with Rockbox change `5f8a7d10` (2026-12-24, 04:29 UTC: the daily listed for 2026-12-25 and later, and builds dated 261224 made after that time), a start-up where no files changed is fine; after you add or change books, the library says "Please reboot to enable" once, and works again after one more restart. Initialize Now and Update Now still never finish.
   - This was found in the Clip Zip simulator, where a commit always waits. The simulator has no directory cache, whose memory a real player can lend to the commit, so a real player may hit it less often or not at all. It hasn't been tried on one.
 
 ### The build to use
@@ -137,7 +137,7 @@ To install it, unzip that day's Rockbox package onto the player's internal drive
 | `theme/.rockbox/` | The theme, exactly as it is copied to the player. |
 | `INSTALL.txt` | The plain-text install notes that ship inside the zip as `ZIPSTOCK-README.txt`. |
 | `tools/ttf2fnt.py` | Converts a TTF font to Rockbox's anti-aliased `.fnt` format. |
-| `tools/images.py` | Draws the bitmaps, so that CI can check them byte for byte against the script rather than trusting hand-edited images. |
+| `tools/images.py` | Draws the bitmaps. Hand-made BMPs were the alternative, but they can't be reviewed in a diff, and the icons are drawn from shapes at several sizes, so changing a colour or size would mean redrawing each by hand. CI checks the committed bitmaps byte for byte against the script. |
 | `tools/keyremap.py` | Writes `keyremap.kmf`. Rockbox's own Key Remap plugin makes the same file on the player, but it can't be scripted or checked. |
 | `tools/Nunito.sha256` | The checksum of the font file the `.fnt` fonts are made from. |
 | `AGENTS.md` | Notes for automated contributors. |
@@ -198,7 +198,7 @@ CI runs on pull requests and on pushes to `main`. For two Rockbox sources, the r
 - the skins and the theme file, loading their fonts and checking that each bitmap they name exists (the bitmaps' contents are checked below);
 - every setting name in `zipstock-setup.cfg` (except `cuesheet support`, which newer builds dropped), the values of its on/off and choice settings, and the main menu items it names;
 - the action, context, button and target numbers in `tools/keyremap.py`, against that source's headers;
-- `tagnavi_user.config`, with `.github/ci-tools/tagnavi-checks.py`: every word outside quotes must be a keyword or operator in that source's `apps/tagtree.c`, and every format and menu the file names must be defined in it. Rockbox has no checker for these files and silently skips a line it can't read.
+- `tagnavi_user.config`, with `.github/ci-tools/tagnavi-checks.py`: every word outside quotes must be a keyword or operator in that source's `apps/tagtree.c`, and every format and menu the file names must be defined in it. It checks words, not grammar: a missing `?` before a condition gets past it. Rockbox has no checker for these files and silently skips a line it can't read.
 
 For Rockbox 4.0 it checks the skins and that each bitmap they name exists (4.0's `checkwps` loads no fonts and doesn't read `.cfg` files), the older `keyremap.kmf`'s numbers, the older `tagnavi_user.config` in the same way, and that 4.0 still has the `cuesheet support` setting. What the menus list is only seen on the player or in the simulator.
 

@@ -15,7 +15,8 @@ development build, see "Which Rockbox build" below before you start.
 Install
 1. Connect the player to your computer. If you made your own
    /.rockbox/tagnavi_user.config or keyremap.kmf, move them somewhere else
-   first; this theme's files take their place. Then copy the .rockbox
+   first (on a Mac, press Cmd+Shift+. in Finder to see the hidden .rockbox
+   folder); this theme's files take their place. Then copy the .rockbox
    folder from this zip onto the player's internal drive, not the microSD
    card, merging it with the .rockbox folder that is already there. None
    of Rockbox's own files are replaced. How to copy depends on your
@@ -23,8 +24,8 @@ Install
    - Windows: drag the .rockbox folder onto the player's drive. When asked
      about files with the same name, choose to replace them.
    - Linux: most file managers hide folders whose names start with a dot;
-     press Ctrl+H to show them. Drag the folder across, choose Merge, and
-     replace files with the same name.
+     press Ctrl+H to show them. Drag the folder across, choose Merge (Write
+     Into in KDE's Dolphin), and replace files with the same name.
    - Mac: don't drag it in Finder. Finder's Replace deletes the player's
      whole .rockbox folder (Rockbox itself, your settings, database and
      bookmarks), and the player then stops at its boot screen until
@@ -156,9 +157,10 @@ Known problems in some Rockbox builds
   the database stuck "not ready". From 261218 (and the last few dated
   261217) Initialize Now and Update Now can stay on "Building database"
   until the player is turned off. With Auto Update on, as zipstock-setup
-  sets it, builds dated 261217 to 261224 say "Please reboot to enable" in
-  the library after every start-up; from 261225, only once after books
-  change, and one more restart fixes it. Found in the simulator, not yet
+  sets it, builds dated 261217 to 261223 say "Please reboot to enable" in
+  the library after every start-up; from the daily of 2026-12-25 (and
+  most builds dated 261224), only once after books change, and one more
+  restart fixes it. Found in the simulator, not yet
   on a real player, which may be less affected.
   The newest build without the problem that can still be downloaded, with
   the freeze fixes, is the daily build listed for 2026-12-16 at

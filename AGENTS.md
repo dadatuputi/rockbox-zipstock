@@ -1,11 +1,12 @@
 # Notes for automated contributors
 
-The owner's engineering charter is at
-https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md. Prefer
-Rockbox's own tools and established formats; custom code needs a written
-reason.
+Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md
 
-Custom code kept on purpose, and where its reason is written down:
+Prefer Rockbox's own tools and established formats; custom code needs a
+written reason.
+
+Custom code kept on purpose (departures from C2), and where its reason is
+written down:
 
 - `tools/ttf2fnt.py` instead of Rockbox's `convttf`: README, "Why the fonts
   have their own converter".

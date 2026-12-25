@@ -9,6 +9,7 @@ reads the keyword and operator tables from the Rockbox source being tested
   operators or the clause joiners ? | &;
 - a format (= "name") or submenu (==> "name", %root_menu "name") that the
   file never defines.
+It checks words, not grammar: a missing ? before a condition gets past it.
 
 usage: tagnavi-checks.py <rockbox>/apps/tagtree.c tagnavi_user.config...
 """
@@ -45,8 +46,11 @@ def check(path, words, ops):
             used_menu.append((n, quoted[0]))
         for name in re.findall(r'==>\s*"([^"]*)"', line):
             used_menu.append((n, name))
-        for name in re.findall(r'(?<![=!<>~^$@*])=\s*"(fmt_[^"]*)"', line):
-            used_fmt.append((n, name))
+        # A format is named by a bare = after a tag; %sort, %limit and %strip
+        # take values with = too.
+        for m in re.finditer(r'(\S+)\s+=\s*"([^"]*)"', line):
+            if m.group(1).lower() not in ("%sort", "%limit", "%strip"):
+                used_fmt.append((n, m.group(2)))
     errors += [f"{path}:{n}: format '{x}' is never defined" for n, x in used_fmt if x not in defined_fmt]
     errors += [f"{path}:{n}: menu '{x}' is never defined" for n, x in used_menu if x not in defined_menu]
     if not used_menu or not any(l.startswith("%root_menu") for l in open(path, encoding="utf-8")):

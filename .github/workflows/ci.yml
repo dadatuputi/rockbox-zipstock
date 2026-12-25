@@ -59,8 +59,9 @@ jobs:
           - name: newest tested (cd7a6c107f)
             sha: cd7a6c107f9ac299ab00a0c2c9d07ebeb60c9b57
           # Rockbox 4.0, the release the FOR-OLDER-ROCKBOX copies are for.
-          # Its checkwps refuses a .cfg, so it checks the skins and the
-          # older keyremap.kmf's numbers only.
+          # Its checkwps refuses a .cfg, so it checks the skins, the older
+          # keyremap.kmf's numbers and tagnavi_user.config, and the cue
+          # sheet setting.
           - name: "4.0"
             sha: e094c599fa60236527f9e272e0b8309d7696e399
             older: true
