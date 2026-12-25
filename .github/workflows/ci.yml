@@ -2,7 +2,7 @@ name: CI
 
 # Checks the theme without a player: the skins with Rockbox's own checkwps,
 # built from the Rockbox source the theme is tested against; the numbers in
-# the back-button remap against that source's headers; the bitmaps and the
+# the back-button remap against that source's headers; the bitmaps, fonts and
 # remap against the scripts that write them; and the zip a release would ship.
 
 on:
@@ -55,12 +55,13 @@ jobs:
           - name: recommended (cdc6f4ce43)
             sha: cdc6f4ce43305997cf43c47fc2be6580bf7ba551
           # The newest source the theme was tested on in the simulator
-          # (2026-12-23). Bump it after testing against a newer one.
-          - name: newest tested (3911cef8da)
-            sha: 3911cef8daaaa892918a0b77cdd4fff21671dba4
+          # (2026-12-24). Bump it after testing against a newer one.
+          - name: newest tested (cd7a6c107f)
+            sha: cd7a6c107f9ac299ab00a0c2c9d07ebeb60c9b57
           # Rockbox 4.0, the release the FOR-OLDER-ROCKBOX copies are for.
-          # Its checkwps refuses a .cfg, so it checks the skins and the
-          # older keyremap.kmf's numbers only.
+          # Its checkwps refuses a .cfg, so it checks the skins, the older
+          # keyremap.kmf's numbers and tagnavi_user.config, and the cue
+          # sheet setting.
           - name: "4.0"
             sha: e094c599fa60236527f9e272e0b8309d7696e399
             older: true
@@ -136,6 +137,29 @@ jobs:
               || { echo "::error::root menu order names '$item', which this Rockbox doesn't have"; exit 1; }
           done
 
+      # The database menus: keywords, operators and names against this
+      # source's apps/tagtree.c (see the script for why). The 4.0 job checks
+      # the FOR-OLDER-ROCKBOX copy, the one meant for it.
+      - name: Check the database menus
+        env:
+          OLDER: ${{ matrix.older && 'yes' || '' }}
+        run: |
+          f=theme/.rockbox/tagnavi_user.config
+          if [ -n "$OLDER" ]; then
+            ./build.sh
+            unzip -p zipstock-theme.zip FOR-OLDER-ROCKBOX/tagnavi_user.config > "$RUNNER_TEMP/older-tagnavi.config"
+            f="$RUNNER_TEMP/older-tagnavi.config"
+          fi
+          python3 .github/ci-tools/tagnavi-checks.py "$RUNNER_TEMP/rockbox/apps/tagtree.c" "$f"
+
+      # 4.0's checkwps refuses a .cfg, so check there that the one setting
+      # newer builds no longer have, cue sheet support, is still 4.0's.
+      - name: Rockbox 4.0 has the setup file's cue sheet setting
+        if: ${{ matrix.older }}
+        run: |
+          grep -q '^cuesheet support: on$' theme/.rockbox/zipstock-setup.cfg
+          grep -qF '"cuesheet support"' "$RUNNER_TEMP/rockbox/apps/settings_list.c"
+
       - name: keyremap.py's numbers are this source's
         env:
           TARGET_NAME: ${{ matrix.older && 'TARGET_ID_4_0' || 'TARGET_ID' }}
@@ -178,7 +202,7 @@ jobs:
       # The runner's own Python refuses pip installs (PEP 668).
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.13"
 
       # images.py draws the bitmaps with Pillow. Version and hashes pinned in
       # .github/ci-tools/ci.txt (pip-compile --generate-hashes from ci.in);
@@ -196,6 +220,20 @@ jobs:
           mkdir "$RUNNER_TEMP/img"
           python3 tools/images.py "$RUNNER_TEMP/img"
           diff -r "$RUNNER_TEMP/img" theme/.rockbox/wps/zipstock
+
+      # The font source is pinned to a google/fonts commit and checked against
+      # tools/Nunito.sha256 before it is used.
+      - name: The fonts are what tools/ttf2fnt.py writes
+        env:
+          TTF_URL: https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/nunito/Nunito%5Bwght%5D.ttf
+        run: |
+          mkdir "$RUNNER_TEMP/fonts"
+          cd "$RUNNER_TEMP/fonts"
+          curl -fsSL --retry 3 -o 'Nunito[wght].ttf' "$TTF_URL"
+          sha256sum -c "$GITHUB_WORKSPACE/tools/Nunito.sha256"
+          python3 "$GITHUB_WORKSPACE/tools/ttf2fnt.py" 'Nunito[wght].ttf' .
+          for f in *.fnt; do cmp "$f" "$GITHUB_WORKSPACE/theme/.rockbox/fonts/$f"; done
+          ls *.fnt | wc -l | grep -qx 3
 
       - name: keyremap.kmf is what tools/keyremap.py writes
         run: |

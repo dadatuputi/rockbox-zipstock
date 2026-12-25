@@ -11,7 +11,9 @@ option for a variable font's weight. See "Why the fonts have their own converter
 import struct, sys
 from PIL import Image, ImageDraw, ImageFont
 
-CHARS = list(range(32, 256)) + [0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2026]
+# Printable ASCII and Latin-1. The control codes U+007F to U+009F are left
+# out: Nunito has no glyphs for them, and Pillow's text layout fails on them.
+CHARS = list(range(32, 127)) + list(range(160, 256)) + [0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2026]
 
 
 def convert(ttf, px, weight, outdir, name, pad_top=0, pad_bottom=0, track=0):
