@@ -21,20 +21,19 @@ The screenshots are screen dumps from the Rockbox simulator for the Clip Zip.
 - A Sansa Clip Zip already running Rockbox. The theme is made for the Clip Zip's 96x96 colour screen only.
 - A computer to copy files to the player: Windows, macOS or Linux.
 
-It was tested in the simulator against Rockbox development source of 2026-10-25 and 2026-12-23, and against the recommended build, `cdc6f4ce43` of 2026-12-16 (see [The build to use](#the-build-to-use)). Two of its files depend on the build; see [Which Rockbox build](#which-rockbox-build).
+It was tested in the simulator against Rockbox development source of 2026-10-25, 2026-12-23 and 2026-12-24, and against the recommended build, `cdc6f4ce43` of 2026-12-16 (see [The build to use](#the-build-to-use)). Two of its files depend on the build; see [Which Rockbox build](#which-rockbox-build).
 
 ## Install
 
 1. **Get the files.** Download `zipstock-theme-<version>.zip` from [Releases](../../releases) and unzip it.
-2. **Copy the theme.** Connect the player. Before you copy:
-   - If you made your own `/.rockbox/tagnavi_user.config` or `/.rockbox/keyremap.kmf`, move them somewhere else first: the theme's files take their place.
-   - **On a Mac, never choose Replace.** Replace deletes the player's whole `.rockbox` folder: Rockbox itself, your settings, database and bookmarks. The player then stops at its boot screen until Rockbox is copied back over USB. Copy in Terminal instead: `ditto` merges the folders and always replaces files of the same name. Use your unzipped folder and your player's name as it shows in Finder:
+2. **Copy the theme.** Connect the player. If you made your own `/.rockbox/tagnavi_user.config` or `/.rockbox/keyremap.kmf`, move them somewhere else first: the theme's files take their place. Then copy the `.rockbox` folder from the zip onto the player's internal drive, not the microSD card, merging it with the `.rockbox` folder that is already there. None of Rockbox's own files are replaced. How to copy depends on your computer:
+   - **Windows:** drag the `.rockbox` folder onto the player's drive. When Windows asks about files with the same name, choose to replace them.
+   - **Linux:** most file managers hide folders whose names start with a dot; press Ctrl+H to show them. Drag the folder across and choose Merge, then replace files with the same name.
+   - **Mac: don't drag it in Finder.** Finder's Replace deletes the player's whole `.rockbox` folder: Rockbox itself, your settings, database and bookmarks. The player then stops at its boot screen until Rockbox is copied back over USB. Copy in Terminal instead, with this one command. `ditto` merges the folders and always replaces files of the same name. Use your unzipped folder and your player's name as it shows in Finder:
      ```sh
      ditto --norsrc ~/Downloads/zipstock-theme-<version>/.rockbox "/Volumes/<player>/.rockbox"
      ```
-     Finder can merge too, if you hold Option while dragging and choose Merge, but it keeps whichever copy of a file is newer, and it offers Merge only when the folders' top-level contents differ (copying the same zip again gets only Stop and Replace). If you see no Merge, click Stop and use `ditto`.
-
-   Then copy the `.rockbox` folder from the zip onto the player's internal drive, not the microSD card, merging it with the `.rockbox` folder that is already there. None of Rockbox's own files are replaced. macOS and Linux hide folders whose names start with a dot. To show them, press Cmd+Shift+. (period) in Finder, or Ctrl+H in most Linux file managers. Windows shows them as they are.
+     That is the whole copy: don't drag anything afterwards. (Finder can merge if you hold Option while dragging, but it keeps whichever copy of a file is newer, and offers Merge only when the folders' top-level contents differ, so `ditto` is the safe way.)
 3. **Save your settings.** Eject the player. So that you can go back to your own settings later, go to Settings > Manage Settings > Save .cfg File and give the file a name. Do this before picking the theme, because the file also saves which theme is in use.
 4. **Pick the theme.** Go to Settings > Theme Settings > Browse Theme Files > `zipstock`.
 5. **Load the settings.** Go to Settings > Manage Settings > Browse .cfg Files > `zipstock-setup`. This sets the main menu order, starts the player on the screen it was last on, makes Folders show only folders, music and playlists, and turns on autoresume, automatic bookmarks, play statistics (for Most Played and Recently Played), database updates at start-up, cue sheets on builds that still have that setting, and smoother scrolling. The main menu pictures come from Rockbox's icons, so leave Settings > Theme Settings > Show Icons on.
@@ -85,7 +84,7 @@ When a file has chapters inside it, Rockbox uses those and ignores a cue sheet b
 - A short press goes back one screen.
 - Holding it goes to the main menu.
 
-Left still goes back as well. Everything else keeps Rockbox's own key layout.
+Left still goes back as well. In lists, holding the back button would otherwise open Rockbox's Quick Screen; there it goes to the main menu instead, and the Quick Screen is still on a long press of the back button on the playing screen. Everything else keeps Rockbox's own key layout.
 
 Rockbox checks this file against its own build at start-up. If they don't match, Rockbox shows "key remap failed" and ignores the file. The theme works without it; the back button then behaves as Rockbox's default. See the next section for the copy that suits older builds.
 
@@ -111,7 +110,8 @@ Why they differ:
 ### Known problems in some builds
 
 - **Freezes after a USB session.** Development builds dated before 261105 can freeze for good after the player has been connected to a computer, until a hard reset. Rockbox fixed two causes on 2026-11-04: a playlist lock left held when the playlist file couldn't be opened after USB (commit `9b1f1e9e`), and a database lock left held during a rebuild (commit `11c4f686`).
-- **Database stuck "not ready", from Rockbox change `06df23e8`.** That change (2026-12-16, 18:24 UTC) marks the database as busy when a commit starts, and nothing marks it ready again if the commit has to wait for memory. The library then says "Please reboot to enable" after any database update: at every start-up while Auto Update is on (`zipstock-setup` turns it on), whether or not files changed, or after Update Now. In builds that also have `2c916242` (dated 261218 or later, and the last few dated 261217), Initialize Now and Update Now stay on "Building database" until the player is turned off. Every build dated 261217 or later has the change, and so do the last few dated 261216. The commit before it keeps the old database usable while an update waits, as Rockbox always did.
+- **Database stuck "not ready", from Rockbox change `06df23e8`.** That change (2026-12-16, 18:24 UTC) marks the database as busy when a commit starts, and nothing marks it ready again if the commit has to wait for memory. In builds that also have `2c916242` (dated 261218 or later, and the last few dated 261217), Initialize Now and Update Now stay on "Building database" until the player is turned off. Every build dated 261217 or later has the change, and so do the last few dated 261216. The commit before it keeps the old database usable while an update waits, as Rockbox always did.
+  - With Auto Update on (`zipstock-setup` turns it on), builds dated 261217 to 261224 say "Please reboot to enable" in the library at every start-up, whether or not files changed. From builds dated 261225 (Rockbox change `5f8a7d10`), a start-up where no files changed is fine; after you add or change books, the library says "Please reboot to enable" once, and works again after one more restart. Initialize Now and Update Now still never finish.
   - This was found in the Clip Zip simulator, where a commit always waits. The simulator has no directory cache, whose memory a real player can lend to the commit, so a real player may hit it less often or not at all. It hasn't been tried on one.
 
 ### The build to use
@@ -137,8 +137,10 @@ To install it, unzip that day's Rockbox package onto the player's internal drive
 | `theme/.rockbox/` | The theme, exactly as it is copied to the player. |
 | `INSTALL.txt` | The plain-text install notes that ship inside the zip as `ZIPSTOCK-README.txt`. |
 | `tools/ttf2fnt.py` | Converts a TTF font to Rockbox's anti-aliased `.fnt` format. |
-| `tools/images.py` | Draws the bitmaps. |
-| `tools/keyremap.py` | Writes `keyremap.kmf`. |
+| `tools/images.py` | Draws the bitmaps, so that CI can check them byte for byte against the script rather than trusting hand-edited images. |
+| `tools/keyremap.py` | Writes `keyremap.kmf`. Rockbox's own Key Remap plugin makes the same file on the player, but it can't be scripted or checked. |
+| `tools/Nunito.sha256` | The checksum of the font file the `.fnt` fonts are made from. |
+| `AGENTS.md` | Notes for automated contributors. |
 | `tools/sim.sh` | Drives a Rockbox simulator under Xvfb, for screenshots. |
 | `LICENSE`, `LICENSES/` | The MIT licence, and the GPL text for the lines taken from Rockbox. |
 | `build.sh` | Builds `zipstock-theme.zip`, the same bytes from the same commit. |
@@ -149,7 +151,9 @@ To install it, unzip that day's Rockbox package onto the player's internal drive
 python3 -m venv .venv && . .venv/bin/activate
 pip install --require-hashes -r .github/ci-tools/ci.txt
 python3 tools/images.py theme/.rockbox/wps/zipstock
-python3 tools/ttf2fnt.py Nunito[wght].ttf theme/.rockbox/fonts  # fails with the pinned Pillow; see below
+curl -fLo 'Nunito[wght].ttf' 'https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/nunito/Nunito%5Bwght%5D.ttf'
+sha256sum -c tools/Nunito.sha256   # on a Mac: shasum -a 256 -c tools/Nunito.sha256
+python3 tools/ttf2fnt.py 'Nunito[wght].ttf' theme/.rockbox/fonts
 python3 tools/keyremap.py theme/.rockbox/keyremap.kmf
 ./build.sh
 ```
@@ -164,7 +168,7 @@ python3 ../.github/ci-tools/skin-extra-checks.py .rockbox/wps/zipstock.{sbs,wps,
 
 `checkwps` exits 0 even when it prints a `WARNING` (an unknown setting in the `.cfg`) or a font `ERROR` (such as `ERROR: Bad font`), so read its output; CI fails on either.
 
-`Nunito[wght].ttf` is the variable font from [Google Fonts](https://fonts.google.com/specimen/Nunito). The action numbers and target number in `tools/keyremap.py` must match the Rockbox build the file is meant for. They are documented in the script; `--rockbox-4.0` writes the older-build copy. `build.sh` writes both older-build copies into the zip's `FOR-OLDER-ROCKBOX` folder.
+`Nunito[wght].ttf` is the variable font from [Google Fonts](https://fonts.google.com/specimen/Nunito), fetched from the google/fonts commit above. The action numbers and target number in `tools/keyremap.py` must match the Rockbox build the file is meant for. They are documented in the script; `--rockbox-4.0` writes the older-build copy. `build.sh` writes both older-build copies into the zip's `FOR-OLDER-ROCKBOX` folder.
 
 ### Why the fonts have their own converter
 
@@ -175,11 +179,7 @@ Rockbox ships a converter, `tools/convttf.c`, and `tools/ttf2fnt.py` writes the 
 
 Switching would change how every line of text looks, so the theme keeps `ttf2fnt.py`.
 
-`ttf2fnt.py` has known limits:
-
-- Its output depends on the Pillow version and its text-layout library, so the committed `.fnt` files are the reference, and CI doesn't rebuild them. With the Pillow pinned in `ci.txt` (13.0.0, with its bundled layout library), it fails at U+0085, a control character, with `raqm_layout() failed`, so the `ttf2fnt.py` line in [Rebuilding the assets](#rebuilding-the-assets) doesn't run as it stands.
-- Nunito has no glyphs for the control characters U+0080 to U+009F, so those codes draw the font's empty-box glyph. Codes outside the list in the script draw `?`.
-- The `Nunito[wght].ttf` it was run on isn't pinned by hash in the repository.
+Its output depends on the Pillow version and its text-layout library, so CI pins both: it rebuilds the fonts with the Pillow in `ci.txt`, from the `Nunito[wght].ttf` of a fixed [google/fonts](https://github.com/google/fonts) commit checked against `tools/Nunito.sha256`, and fails unless they match the committed `.fnt` files byte for byte. The control codes U+007F to U+009F are left out, because Nunito has no glyphs for them and Pillow's layout library fails on them; like any code outside the script's list, they draw `?`.
 
 ### Notes on Rockbox's database menus
 
@@ -197,18 +197,18 @@ CI runs on pull requests and on pushes to `main`. For two Rockbox sources, the r
 
 - the skins and the theme file, loading their fonts and checking that each bitmap they name exists (the bitmaps' contents are checked below);
 - every setting name in `zipstock-setup.cfg` (except `cuesheet support`, which newer builds dropped), the values of its on/off and choice settings, and the main menu items it names;
-- the action, context, button and target numbers in `tools/keyremap.py`, against that source's headers.
+- the action, context, button and target numbers in `tools/keyremap.py`, against that source's headers;
+- `tagnavi_user.config`, with `.github/ci-tools/tagnavi-checks.py`: every word outside quotes must be a keyword or operator in that source's `apps/tagtree.c`, and every format and menu the file names must be defined in it. Rockbox has no checker for these files and silently skips a line it can't read.
 
-For Rockbox 4.0 it checks the skins and that each bitmap they name exists (4.0's `checkwps` loads no fonts and doesn't read `.cfg` files), and the older `keyremap.kmf`'s numbers. Neither `tagnavi_user.config` is checked: Rockbox reads database menus only on the player or in the simulator.
+For Rockbox 4.0 it checks the skins and that each bitmap they name exists (4.0's `checkwps` loads no fonts and doesn't read `.cfg` files), the older `keyremap.kmf`'s numbers, the older `tagnavi_user.config` in the same way, and that 4.0 still has the `cuesheet support` setting. What the menus list is only seen on the player or in the simulator.
 
 It also checks:
 
 - the few skin mistakes `checkwps` passes: a sub-image number past its bitmap's count, a bitmap whose height doesn't divide into its sub-images, and `%Vd` naming no viewport;
 - the bitmaps, byte for byte, against what `tools/images.py` draws;
+- the fonts, byte for byte, against what `tools/ttf2fnt.py` writes from the pinned font file;
 - `keyremap.kmf`, byte for byte, against what `tools/keyremap.py` writes;
 - that the zip holds every file the install notes name.
-
-The fonts aren't rebuilt in CI: see [Why the fonts have their own converter](#why-the-fonts-have-their-own-converter).
 
 CI doesn't run the simulator. The screenshots are taken by hand with `tools/sim.sh`.
 

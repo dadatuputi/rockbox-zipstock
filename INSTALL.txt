@@ -7,33 +7,34 @@ firmware, and adds menus for audiobooks by author, by series and by title.
 It uses the tags your books already have.
 
 You need a Sansa Clip Zip already running Rockbox. It was tested in the
-simulator against Rockbox development source of 2026-10-25 and 2026-12-23,
-and against the recommended build, cdc6f4ce43 of 2026-12-16 (see "Known
-problems in some Rockbox builds" below). On Rockbox 4.0 or an older
+simulator against Rockbox development source of 2026-10-25, 2026-12-23 and
+2026-12-24, and against the recommended build, cdc6f4ce43 of 2026-12-16
+(see "Known problems in some Rockbox builds" below). On Rockbox 4.0 or an older
 development build, see "Which Rockbox build" below before you start.
 
 Install
-1. Connect the player to your computer. Before you copy: if you made your
-   own /.rockbox/tagnavi_user.config or keyremap.kmf, move them somewhere
-   else first; this theme's files take their place. On a Mac, never choose
-   Replace: it deletes the player's whole .rockbox folder (Rockbox itself,
-   your settings, database and bookmarks), and the player then stops at its
-   boot screen until Rockbox is copied back over USB. Copy in Terminal
-   instead; ditto merges the folders and always replaces files of the same
-   name (use your unzipped folder and your player's name as Finder shows
-   it):
-     ditto --norsrc ~/Downloads/zipstock-theme-<version>/.rockbox \
-           "/Volumes/<player>/.rockbox"
-   Finder can merge if you hold Option while dragging and choose Merge,
-   but it keeps whichever copy of a file is newer, and offers Merge only
-   when the folders' top-level contents differ (copying the same zip again
-   gets only Stop and Replace). If you see no Merge, click Stop and use
-   ditto.
-   Then copy the .rockbox folder from this zip onto the player's internal
-   drive, not the microSD card, merging it with the .rockbox folder that is
-   already there. None of Rockbox's own files are replaced. macOS and Linux
-   hide folders whose names start with a dot. To show them, press
-   Cmd+Shift+. in Finder, or Ctrl+H in most Linux file managers.
+1. Connect the player to your computer. If you made your own
+   /.rockbox/tagnavi_user.config or keyremap.kmf, move them somewhere else
+   first; this theme's files take their place. Then copy the .rockbox
+   folder from this zip onto the player's internal drive, not the microSD
+   card, merging it with the .rockbox folder that is already there. None
+   of Rockbox's own files are replaced. How to copy depends on your
+   computer:
+   - Windows: drag the .rockbox folder onto the player's drive. When asked
+     about files with the same name, choose to replace them.
+   - Linux: most file managers hide folders whose names start with a dot;
+     press Ctrl+H to show them. Drag the folder across, choose Merge, and
+     replace files with the same name.
+   - Mac: don't drag it in Finder. Finder's Replace deletes the player's
+     whole .rockbox folder (Rockbox itself, your settings, database and
+     bookmarks), and the player then stops at its boot screen until
+     Rockbox is copied back over USB. Copy in Terminal instead, with this
+     one command; ditto merges the folders and always replaces files of
+     the same name (use your unzipped folder and your player's name as
+     Finder shows it):
+       ditto --norsrc ~/Downloads/zipstock-theme-<version>/.rockbox \
+             "/Volumes/<player>/.rockbox"
+     That is the whole copy: don't drag anything afterwards.
 2. Eject the player. So that you can go back to your own settings later,
    save them now, before picking the theme (the file also saves which
    theme is in use): Settings > Manage Settings > Save .cfg File.
@@ -152,12 +153,13 @@ Known problems in some Rockbox builds
   player has been connected to a computer, until a hard reset. Rockbox
   fixed this on 2026-11-04.
 - Builds dated 261217 or later (and the last few dated 261216) can leave
-  the database stuck "not ready": the library says "Please reboot to
-  enable" after every start-up while Auto Update is on, as zipstock-setup
-  sets it. From 261218 (and the last few dated 261217) Initialize Now and
-  Update Now can also stay on "Building database" until the player is
-  turned off. Found in the simulator, not yet on a real player, which may
-  be less affected.
+  the database stuck "not ready". From 261218 (and the last few dated
+  261217) Initialize Now and Update Now can stay on "Building database"
+  until the player is turned off. With Auto Update on, as zipstock-setup
+  sets it, builds dated 261217 to 261224 say "Please reboot to enable" in
+  the library after every start-up; from 261225, only once after books
+  change, and one more restart fixes it. Found in the simulator, not yet
+  on a real player, which may be less affected.
   The newest build without the problem that can still be downloaded, with
   the freeze fixes, is the daily build listed for 2026-12-16 at
   www.rockbox.org/dl.cgi?bin=sansaclipzip, while it's still listed (the
