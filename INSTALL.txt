@@ -157,11 +157,12 @@ Known problems in some Rockbox builds
   the database stuck "not ready". From 261218 (and the last few dated
   261217) Initialize Now and Update Now can stay on "Building database"
   until the player is turned off. With Auto Update on, as zipstock-setup
-  sets it, builds dated 261217 to 261223 say "Please reboot to enable" in
-  the library after every start-up; from the daily of 2026-12-25 (and
-  most builds dated 261224), only once after books change, and one more
-  restart fixes it. Found in the simulator, not yet
-  on a real player, which may be less affected.
+  sets it, these builds say "Please reboot to enable" in the library
+  after every start-up, up to and including the daily listed for
+  2026-12-24. From the daily of 2026-12-25 it says so only once after
+  books change, and one more restart fixes it; Initialize Now still
+  hangs there, but Update Now finished when tried. Found in the
+  simulator, not yet on a real player, which may be less affected.
   The newest build without the problem that can still be downloaded, with
   the freeze fixes, is the daily build listed for 2026-12-16 at
   www.rockbox.org/dl.cgi?bin=sansaclipzip, while it's still listed (the
