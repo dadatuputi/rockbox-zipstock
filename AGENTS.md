@@ -2,6 +2,8 @@
 
 Read the charter first: https://github.com/dadatuputi/tools/blob/main/charter/CHARTER.md
 
+Names of commits, pull requests and issues, and release version numbers, follow the shared standards: https://github.com/dadatuputi/tools/blob/main/STANDARDS.md
+
 Prefer Rockbox's own tools and established formats; custom code needs a
 written reason.
 
